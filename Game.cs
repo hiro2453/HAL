@@ -32,22 +32,22 @@ namespace haiandro
 		bool timeup = false;
 		bool Endless = false;
 		int card_count = 0;
-        AudioFileReader Audio_win = new AudioFileReader(Properties.Resources.Win_audio);
-        AudioFileReader Audio_lose = new AudioFileReader(Properties.Resources.Lose_audio);
-        AudioFileReader Audio_draw = new AudioFileReader(Properties.Resources.Draw_audio);
-        WaveOut AW = new WaveOut();
-        WaveOut AL = new WaveOut();
-        WaveOut AD = new WaveOut();
+        //AudioFileReader Audio_win = new AudioFileReader(Properties.Resources.Win_audio);
+        //AudioFileReader Audio_lose = new AudioFileReader(Properties.Resources.Lose_audio);
+        //AudioFileReader Audio_draw = new AudioFileReader(Properties.Resources.Draw_audio);
+        //WaveOut AW = new WaveOut();
+        //WaveOut AL = new WaveOut();
+        //WaveOut AD = new WaveOut();
 
         public Game(bool END,bool AI)
 		{
 			Properties.Settings.Default.Warning_text = false;
 			Endless= END;
-
+			/*
 			AW.Init(Audio_win);
 			AL.Init(Audio_lose);
 			AD.Init(Audio_draw);
-            
+            */
 
             #region IDを確定させるためのSQL
             // 1. フォルダを指定 -> ファイル名確定 ->SQLiteにdbファイルを指定 -> 接続
@@ -228,7 +228,7 @@ namespace haiandro
 		private void card_display()
 		{
 			string image_name = d.Card_kure();
-			Image img = Properties.Resources.ResourceManager.GetObject(image_name) as Image;
+			Image? img = Properties.Resources.ResourceManager.GetObject(image_name) as Image;
 			Left_Card.Image = img;
 			card_num1.Text = d.What_number();
 		}
@@ -272,7 +272,7 @@ namespace haiandro
 
 			string image_name = d.Card_kure();
 			Console.WriteLine(image_name);
-			Image img = Properties.Resources.ResourceManager.GetObject(image_name) as Image;
+			Image? img = Properties.Resources.ResourceManager.GetObject(image_name) as Image;
 			Right_Card.Image = img;
 
 			while (Right_Card.Size.Width < 150)
@@ -338,7 +338,7 @@ namespace haiandro
 				Right_Card.Size = new Size(Width, 220);
 			}
 			string image_name = d.Card_kure();
-			Image img = Properties.Resources.ResourceManager.GetObject(image_name) as Image;
+			Image? img = Properties.Resources.ResourceManager.GetObject(image_name) as Image;
 			Right_Card.Image = img;
 
 			while (Right_Card.Size.Width < 150)
@@ -533,18 +533,18 @@ namespace haiandro
             switch (Check)
 			{
 				case 'w':
-					AW.Play();
+					//AW.Play();
 					Result_img.Image = Properties.Resources.WIN;
 					win = true;
                     Point_label.Text = (int.Parse(Point_label.Text) + 1).ToString();
                     break;
 				case 'l':
-					AL.Play();
+					//AL.Play();
 					Result_img.Image = Properties.Resources.LOSE;
                     lose = true;
 					break;
 				case 'd':
-					AD.Play();
+					//AD.Play();
 					Result_img.Image = Properties.Resources.DRAW;
                     drow = true;
 					break;
@@ -572,7 +572,7 @@ namespace haiandro
 		#endregion
 
 		#region 右のカードを左に移動する処理
-		private async Task Move_card(Image img)
+		private async Task Move_card(Image? img)
 		{
 			move_pic.Image = img;
 			move_pic.Location = new Point(227, 132);
