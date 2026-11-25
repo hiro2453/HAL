@@ -13,20 +13,6 @@ namespace haiandro
 			Warning_label.Visible = false;
 		}
 
-		private void Setting_button_Click(object sender, EventArgs e)
-		{
-			this.Hide();
-
-			
-
-			this.Show();
-		}
-
-		private void Info_Tutorial(object sender, EventArgs e)
-		{
-			
-		}
-
 		private void Link_Click(object sender, LinkLabelLinkClickedEventArgs e)
 		{
 			// 実行ファイルと同じ階層にあるファイルのパスを取得
@@ -56,15 +42,6 @@ namespace haiandro
 		private void Info_Link(object sender, EventArgs e)
 		{
 			Info_Label.Text = "ライセンス情報を見ることができます";
-		}
-
-		private void Button_Tutorial_Click(object sender, EventArgs e)
-		{
-			this.Hide();
-
-			
-
-			this.Show();
 		}
 		
 		private void Button_Hover(object sender, EventArgs e)
@@ -170,6 +147,7 @@ namespace haiandro
 						break;
 
 					case "Pic_AI":
+						MessageBox.Show("まだ未実装です。", "立ち入り禁止", MessageBoxButtons.OK, MessageBoxIcon.Error);
 						break;
 
 					case "Pic_endless":
