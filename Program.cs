@@ -28,12 +28,17 @@ namespace haiandro
             // 3. データベースファイルのフルパスを作成
             string dbPath = Path.Combine(folderPath, "History.db");
 
-            var connectionString = $"Data Source={dbPath}";
+            var connectionString = new SqliteConnectionStringBuilder
+            {
+                DataSource = $"{dbPath}",
+                Password = "test" // ここに好きな鍵を設定
+            }.ToString();
 
-			using var connection = new SqliteConnection(connectionString);
-			connection.Open();
+            using (var connection = new SqliteConnection(connectionString))
+			{
+                connection.Open();
 
-			var sql = @"
+                var sql = @"
 						CREATE TABLE IF NOT EXISTS Battle_History (
 							id INTEGER NOT NULL,
 							point INTEGER NOT NULL,
@@ -42,8 +47,10 @@ namespace haiandro
 							date TEXT NOT NULL
 						);";
 
-			using var command = new SqliteCommand(sql, connection);
-			command.ExecuteNonQuery();
+                using var command = new SqliteCommand(sql, connection);
+                command.ExecuteNonQuery();
+            }
+			
 
 			string modelPath = "model.zip";
 
