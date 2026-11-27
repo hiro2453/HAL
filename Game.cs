@@ -32,46 +32,35 @@ namespace haiandro
 		bool timeup = false;
 		bool Endless = false;
 		int card_count = 0;
-        //AudioFileReader Audio_win = new AudioFileReader(Properties.Resources.Win_audio);
-        //AudioFileReader Audio_lose = new AudioFileReader(Properties.Resources.Lose_audio);
-        //AudioFileReader Audio_draw = new AudioFileReader(Properties.Resources.Draw_audio);
-        //WaveOut AW = new WaveOut();
-        //WaveOut AL = new WaveOut();
-        //WaveOut AD = new WaveOut();
+		string pass = "Password=test";
 
-        public Game(bool END,bool AI)
+        public Game(bool endless)
 		{
 			Properties.Settings.Default.Warning_text = false;
-			Endless= END;
-			/*
-			AW.Init(Audio_win);
-			AL.Init(Audio_lose);
-			AD.Init(Audio_draw);
-            */
+			Endless= endless;
 
             #region IDを確定させるためのSQL
             // 1. フォルダを指定 -> ファイル名確定 ->SQLiteにdbファイルを指定 -> 接続
             string folderPath = Path.Combine(Application.StartupPath, "Data");
 			string dbPath = Path.Combine(folderPath, "History.db");
-			var connectionString = $"Data Source={dbPath}";
-			using var connection = new SqliteConnection(connectionString);
-			connection.Open();
-
-			//2.SQL文
-			var sql = "SELECT COUNT(id) FROM Battle_History";
-
-			//3.SQL文を実行
-			using var command = new SqliteCommand(sql, connection);
-			using var reader = command.ExecuteReader();
-
-			//4.出力された列データをひとつずつ読み込み
-			while (reader.Read())
+			var connectionString = $"Data Source={dbPath};{pass}";
+			using (var connection = new SqliteConnection(connectionString))
 			{
-				Data_id = reader.GetInt32(0);
-			}
+                connection.Open();
 
-			//5.もう使わないのでファイルクローズ
-			connection.Close();
+                //2.SQL文
+                var sql = "SELECT COUNT(id) FROM Battle_History";
+
+                //3.SQL文を実行
+                using var command = new SqliteCommand(sql, connection);
+                using var reader = command.ExecuteReader();
+
+                //4.出力された列データをひとつずつ読み込み
+                while (reader.Read())
+                {
+                    Data_id = reader.GetInt32(0);
+                }
+            }
 
 			#endregion
 
@@ -85,11 +74,12 @@ namespace haiandro
 			}
 
 			connectionString = $"Data Source={dbPath}";
-			using var connection2 = new SqliteConnection(connectionString);
-			connection2.Open();
+			using (var connection = new SqliteConnection(connectionString))
+			{
+                connection.Open();
 
-			//2.SQL文
-			sql = @"CREATE TABLE Battle_detail (
+                //2.SQL文
+                var sql = @"CREATE TABLE Battle_detail (
 						bc	INTEGER NOT NULL,
 						Guess	TEXT NOT NULL,
 						Result	TEXT NOT NULL,
@@ -98,10 +88,10 @@ namespace haiandro
 						select_time	TEXT NOT NULL
 					);";
 
-			//3.テーブル作成
-			using var command2 = new SqliteCommand(sql, connection2);
-			command2.ExecuteNonQuery();
-			connection2.Close();
+                //3.テーブル作成
+                using var command2 = new SqliteCommand(sql, connection);
+                command2.ExecuteNonQuery();
+            }
 
 			#endregion
 
@@ -391,50 +381,53 @@ namespace haiandro
 			string folderPath = Path.Combine(Application.StartupPath, "Data");
 			var dbPath = Path.Combine(folderPath, $"{Data_id + 1}.db");
 			var connectionString = $"Data Source={dbPath}";
-			using var connection = new SqliteConnection(connectionString);
-			connection.Open();
-
-			var sql = "INSERT INTO Battle_detail (bc,Guess,Result,Left_Card,Right_Card,select_time) VALUES (@bc, @Guess, @Result, @Left_Card, @Right_Card, @select_time)";
-			using var command = new SqliteCommand(sql, connection);
-
-			command.Parameters.AddWithValue("@bc", int.Parse(battle_Count_label.Text));
-			if (timeup)
+			using (var connection = new SqliteConnection(connectionString))
 			{
-				command.Parameters.AddWithValue("@Guess", "未選択");
-			}
-			else
-			{
-				command.Parameters.AddWithValue("@Guess", controlName);
-			}
+                connection.Open();
+
+                var sql = "INSERT INTO Battle_detail (bc,Guess,Result,Left_Card,Right_Card,select_time) VALUES (@bc, @Guess, @Result, @Left_Card, @Right_Card, @select_time)";
+                using var command = new SqliteCommand(sql, connection);
+
+                command.Parameters.AddWithValue("@bc", int.Parse(battle_Count_label.Text));
+                if (timeup)
+                {
+                    command.Parameters.AddWithValue("@Guess", "未選択");
+                }
+                else
+                {
+                    command.Parameters.AddWithValue("@Guess", controlName);
+                }
 
 
-			if (win)
-			{
-				command.Parameters.AddWithValue("@Result", "勝ち");
-			}
-			if (lose)
-			{
-				command.Parameters.AddWithValue("@Result", "負け");
-			}
-			if (drow)
-			{
-				command.Parameters.AddWithValue("@Result", "ひきわけ");
-			}
+                if (win)
+                {
+                    command.Parameters.AddWithValue("@Result", "勝ち");
+                }
+                if (lose)
+                {
+                    command.Parameters.AddWithValue("@Result", "負け");
+                }
+                if (drow)
+                {
+                    command.Parameters.AddWithValue("@Result", "ひきわけ");
+                }
 
-			command.Parameters.AddWithValue("@Left_Card", int.Parse(card_num1.Text));
-			command.Parameters.AddWithValue("@Right_Card", int.Parse(card_num2.Text));
+                command.Parameters.AddWithValue("@Left_Card", int.Parse(card_num1.Text));
+                command.Parameters.AddWithValue("@Right_Card", int.Parse(card_num2.Text));
 
-			if (timeup)
-			{
-				command.Parameters.AddWithValue("@select_time", "時間切れ");
-			}
-			else
-			{
-				command.Parameters.AddWithValue("@select_time", (5.0 - double.Parse(label1.Text)).ToString());
-			}
+                if (timeup)
+                {
+                    command.Parameters.AddWithValue("@select_time", "時間切れ");
+                }
+                else
+                {
+                    command.Parameters.AddWithValue("@select_time", (5.0 - double.Parse(label1.Text)).ToString());
+                }
 
 
-			command.ExecuteNonQuery();
+                command.ExecuteNonQuery();
+            }
+			
 
 			await Task.Delay(1000);
 
@@ -464,57 +457,59 @@ namespace haiandro
 			//データベース接続
 			string folderPath = Path.Combine(Application.StartupPath, "Data");
 			string dbPath = Path.Combine(folderPath, "History.db");
-			var connectionString = $"Data Source={dbPath}";
-			using var connection = new SqliteConnection(connectionString);
-			connection.Open();
-
-			//変数用意
-			string sql;
-			int id = 0;
-
-			//id列にいくつ行が何個あるかカウント
-			sql = "SELECT COUNT(id) FROM Battle_History";
-
-			using var command2 = new SqliteCommand(sql, connection);
-			using var reader = command2.ExecuteReader();
-
-			while (reader.Read())
+			var connectionString = $"Data Source={dbPath};{pass}";
+			using (var connection = new SqliteConnection(connectionString))
 			{
-				id = reader.GetInt32(0);
-			}
+                connection.Open();
 
-			//データベース処理
-			sql = "INSERT INTO Battle_History (id, point, mode, battle_set, date) VALUES (@id, @point, @mode, @set, @date)";
-			using var command = new SqliteCommand(sql, connection);
+                //変数用意
+                string sql;
+                int id = 0;
 
-			string today = DateTime.Now.ToString("yyyy-MM-dd");
+                //id列にいくつ行が何個あるかカウント
+                sql = "SELECT COUNT(id) FROM Battle_History";
 
-            command.Parameters.Clear();
-            command.Parameters.AddWithValue("@id", id + 1);
-			command.Parameters.AddWithValue("@point", int.Parse(Point_label.Text));
+                using var command2 = new SqliteCommand(sql, connection);
+                using var reader = command2.ExecuteReader();
 
-			if (!Endless)
-			{
-				command.Parameters.AddWithValue("@mode", "シングルプレイ");
-			}
-			else
-			{
-				command.Parameters.AddWithValue("@mode", "エンドレス");
-			}
+                while (reader.Read())
+                {
+                    id = reader.GetInt32(0);
+                }
 
-			command.Parameters.AddWithValue("@set", Properties.Settings.Default.set);
-			command.Parameters.AddWithValue("@date", today);
+                //データベース処理
+                sql = "INSERT INTO Battle_History (id, point, mode, battle_set, date) VALUES (@id, @point, @mode, @set, @date)";
+                using var command = new SqliteCommand(sql, connection);
 
-			command.ExecuteNonQuery();
+                string today = DateTime.Now.ToString("yyyy-MM-dd");
 
-			if (!Endless)
-			{
-				MessageBox.Show($"設定試合数まで達しました。\n\nポイント：{Point_label.Text}\n保存日時：{today}\n\nOKを押すとタイトル画面に戻ります。", "結果発表", MessageBoxButtons.OK, MessageBoxIcon.None);
-			}
-			else
-			{
-				MessageBox.Show($"予想が外れたため終了です。\n\nポイント：{Point_label.Text}\n保存日時：{today}\n\nOKを押すとタイトル画面に戻ります。", "結果発表", MessageBoxButtons.OK, MessageBoxIcon.None);
-			}
+                command.Parameters.Clear();
+                command.Parameters.AddWithValue("@id", id + 1);
+                command.Parameters.AddWithValue("@point", int.Parse(Point_label.Text));
+
+                if (!Endless)
+                {
+                    command.Parameters.AddWithValue("@mode", "シングルプレイ");
+                }
+                else
+                {
+                    command.Parameters.AddWithValue("@mode", "エンドレス");
+                }
+
+                command.Parameters.AddWithValue("@set", Properties.Settings.Default.set);
+                command.Parameters.AddWithValue("@date", today);
+
+                command.ExecuteNonQuery();
+
+                if (!Endless)
+                {
+                    MessageBox.Show($"設定試合数まで達しました。\n\nポイント：{Point_label.Text}\n保存日時：{today}\n\nOKを押すとタイトル画面に戻ります。", "結果発表", MessageBoxButtons.OK, MessageBoxIcon.None);
+                }
+                else
+                {
+                    MessageBox.Show($"予想が外れたため終了です。\n\nポイント：{Point_label.Text}\n保存日時：{today}\n\nOKを押すとタイトル画面に戻ります。", "結果発表", MessageBoxButtons.OK, MessageBoxIcon.None);
+                }
+            }
 			
 			Properties.Settings.Default.ID++;
 			Properties.Settings.Default.Save();
@@ -533,18 +528,15 @@ namespace haiandro
             switch (Check)
 			{
 				case 'w':
-					//AW.Play();
 					Result_img.Image = Properties.Resources.WIN;
 					win = true;
                     Point_label.Text = (int.Parse(Point_label.Text) + 1).ToString();
                     break;
 				case 'l':
-					//AL.Play();
 					Result_img.Image = Properties.Resources.LOSE;
                     lose = true;
 					break;
 				case 'd':
-					//AD.Play();
 					Result_img.Image = Properties.Resources.DRAW;
                     drow = true;
 					break;
@@ -601,7 +593,7 @@ namespace haiandro
 				return;
             }
             Form_end = true;
-			SqliteConnection.ClearAllPools();
+			SqliteConnection.ClearAllPools();//SQLがファイルを手放してくれる
 			string folderPath = Path.Combine(Application.StartupPath, "Data");
 			var dbPath = Path.Combine(folderPath, $"{Data_id + 1}.db");
 			File.Delete(dbPath);

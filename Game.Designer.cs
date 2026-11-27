@@ -28,6 +28,7 @@
         /// </summary>
         private void InitializeComponent()
         {
+            components = new System.ComponentModel.Container();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Game));
             High_button = new Button();
             Low_button = new Button();
@@ -55,6 +56,7 @@
             move_pic = new PictureBox();
             Point_label = new Label();
             label5 = new Label();
+            Select_Time = new System.Windows.Forms.Timer(components);
             ((System.ComponentModel.ISupportInitialize)Left_Card).BeginInit();
             tableLayoutPanel1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)Right_Card).BeginInit();
@@ -107,7 +109,7 @@
             // 
             // Answer_label
             // 
-            Answer_label.Font = new Font("FOT-ニューロダン Pro DB", 24F, FontStyle.Regular, GraphicsUnit.Point, 128);
+            Answer_label.Font = new Font("游ゴシック", 24F, FontStyle.Bold, GraphicsUnit.Point, 128);
             Answer_label.Location = new Point(72, 375);
             Answer_label.Name = "Answer_label";
             Answer_label.Size = new Size(281, 50);
@@ -478,5 +480,6 @@
         private PictureBox move_pic;
         private Label Point_label;
         private Label label5;
+        private System.Windows.Forms.Timer Select_Time;
     }
 }
