@@ -102,7 +102,7 @@ namespace haiandro
             Properties.Settings.Default.Save();
             MessageBox.Show("保存しました", "確認", MessageBoxButtons.OK, MessageBoxIcon.Information);
             this.FormClosing -= Exit_Check;
-            DialogResult = DialogResult.OK;
+            this.Close();
         }
 
         private void Exit_Check(object sender, FormClosingEventArgs e)
