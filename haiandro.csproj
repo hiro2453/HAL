@@ -16,6 +16,7 @@
     <Description>本製品の無断での複製、頒布、貸与、改変、解析（逆コンパイル・逆アセンブル等）を禁じます。
 
 本製品はライセンス契約に基づき提供されています。許諾された範囲外でのご利用は著作権法違反となります。</Description>
+    <ApplicationIcon>img\favicon.ico</ApplicationIcon>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
@@ -63,6 +64,7 @@
     <Content Include="acknowledgments.rtf">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <Content Include="img\favicon.ico" />
   </ItemGroup>
 
   <ItemGroup>
@@ -70,7 +72,7 @@
     <PackageReference Include="Microsoft.ML" Version="6.0.0" />
     <PackageReference Include="Microsoft.ML.FastTree" Version="6.0.0" />
     <PackageReference Include="NAudio" Version="3.3.0" />
-    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="3.0.5" />
+    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlcipher" Version="2.1.11" />
   </ItemGroup>
   <ItemGroup>
     <Compile Update="Properties\Resources.Designer.cs">
