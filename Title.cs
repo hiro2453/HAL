@@ -57,9 +57,9 @@ namespace haiandro
 						Pic_start.Image = Properties.Resources.Solo_hover;
 						break;
 
-					case "Pic_AI":
-						Info_Label.Text = "AIと対戦します";
-						Pic_AI.Image = Properties.Resources.AI_hover;
+					case "Pic_Duo":
+						Info_Label.Text = "二人でプレイします";
+						Pic_Duo.Image = Properties.Resources.Duo_hover;
 						break;
 
 					case "Pic_endless":
@@ -97,8 +97,8 @@ namespace haiandro
 						Pic_start.Image = Properties.Resources.Solo;
 						break;
 
-					case "Pic_AI":
-						Pic_AI.Image = Properties.Resources.AI;
+					case "Pic_Duo":
+						Pic_Duo.Image = Properties.Resources.Duo;
 						break;
 
 					case "Pic_endless":
@@ -131,7 +131,7 @@ namespace haiandro
 				switch (controlName)
 				{
 					case "Pic_start":
-						using (var Game_window = new Game(false, false))
+						using (var Game_window = new Game(false))
 						{
 							Game_window.ShowDialog();
 						}
@@ -146,12 +146,12 @@ namespace haiandro
 						}
 						break;
 
-					case "Pic_AI":
-						MessageBox.Show("まだ未実装です。", "立ち入り禁止", MessageBoxButtons.OK, MessageBoxIcon.Error);
+					case "Pic_Duo":
+						MessageBox.Show("まだ未実装です。", "作者から", MessageBoxButtons.OK, MessageBoxIcon.Error);
 						break;
 
 					case "Pic_endless":
-						using (var Game_window = new Game(true, false))
+						using (var Game_window = new Game(true))
 						{
 							Game_window.ShowDialog();
 						}
@@ -181,7 +181,7 @@ namespace haiandro
 						break;
 
 					case "Pic_Tutorial":
-                        string url = "https://hiro2453.github.io/HAL_T"; // アクセスしたいURL
+                        string url = "https://hiro2453.github.io/HAL_Docs"; // アクセスしたいURL
 
                         try
                         {

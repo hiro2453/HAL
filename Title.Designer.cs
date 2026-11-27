@@ -31,27 +31,27 @@
             tableLayoutPanel1 = new TableLayoutPanel();
             Pic_History = new PictureBox();
             Pic_endless = new PictureBox();
-            Pic_AI = new PictureBox();
+            Pic_Duo = new PictureBox();
             Pic_start = new PictureBox();
             Pic_LOGO = new PictureBox();
             tableLayoutPanel2 = new TableLayoutPanel();
+            Pic_Tutorial = new PictureBox();
             Pic_Setting = new PictureBox();
             label1 = new Label();
             Link_Label = new LinkLabel();
             Warning_label = new Label();
             statusStrip1 = new StatusStrip();
             Info_Label = new ToolStripStatusLabel();
-            Pic_Tutorial = new PictureBox();
             tableLayoutPanel1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)Pic_History).BeginInit();
             ((System.ComponentModel.ISupportInitialize)Pic_endless).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)Pic_AI).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)Pic_Duo).BeginInit();
             ((System.ComponentModel.ISupportInitialize)Pic_start).BeginInit();
             ((System.ComponentModel.ISupportInitialize)Pic_LOGO).BeginInit();
             tableLayoutPanel2.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)Pic_Tutorial).BeginInit();
             ((System.ComponentModel.ISupportInitialize)Pic_Setting).BeginInit();
             statusStrip1.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)Pic_Tutorial).BeginInit();
             SuspendLayout();
             // 
             // tableLayoutPanel1
@@ -60,7 +60,7 @@
             tableLayoutPanel1.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             tableLayoutPanel1.Controls.Add(Pic_History, 0, 3);
             tableLayoutPanel1.Controls.Add(Pic_endless, 0, 2);
-            tableLayoutPanel1.Controls.Add(Pic_AI, 0, 1);
+            tableLayoutPanel1.Controls.Add(Pic_Duo, 0, 1);
             tableLayoutPanel1.Controls.Add(Pic_start, 0, 0);
             tableLayoutPanel1.Location = new Point(242, 12);
             tableLayoutPanel1.Name = "tableLayoutPanel1";
@@ -102,20 +102,20 @@
             Pic_endless.MouseEnter += Button_Hover;
             Pic_endless.MouseLeave += Button_Leave;
             // 
-            // Pic_AI
+            // Pic_Duo
             // 
-            Pic_AI.Anchor = AnchorStyles.None;
-            Pic_AI.Cursor = Cursors.Hand;
-            Pic_AI.Image = Properties.Resources.AI;
-            Pic_AI.Location = new Point(15, 94);
-            Pic_AI.Name = "Pic_AI";
-            Pic_AI.Size = new Size(150, 34);
-            Pic_AI.SizeMode = PictureBoxSizeMode.AutoSize;
-            Pic_AI.TabIndex = 9;
-            Pic_AI.TabStop = false;
-            Pic_AI.Click += Button_click;
-            Pic_AI.MouseEnter += Button_Hover;
-            Pic_AI.MouseLeave += Button_Leave;
+            Pic_Duo.Anchor = AnchorStyles.None;
+            Pic_Duo.Cursor = Cursors.Hand;
+            Pic_Duo.Image = Properties.Resources.Duo;
+            Pic_Duo.Location = new Point(15, 95);
+            Pic_Duo.Name = "Pic_Duo";
+            Pic_Duo.Size = new Size(150, 31);
+            Pic_Duo.SizeMode = PictureBoxSizeMode.AutoSize;
+            Pic_Duo.TabIndex = 9;
+            Pic_Duo.TabStop = false;
+            Pic_Duo.Click += Button_click;
+            Pic_Duo.MouseEnter += Button_Hover;
+            Pic_Duo.MouseLeave += Button_Leave;
             // 
             // Pic_start
             // 
@@ -164,6 +164,21 @@
             tableLayoutPanel2.RowStyles.Add(new RowStyle(SizeType.Absolute, 77F));
             tableLayoutPanel2.Size = new Size(222, 296);
             tableLayoutPanel2.TabIndex = 9;
+            // 
+            // Pic_Tutorial
+            // 
+            Pic_Tutorial.Anchor = AnchorStyles.None;
+            Pic_Tutorial.Cursor = Cursors.Hand;
+            Pic_Tutorial.Image = Properties.Resources.Tutorial;
+            Pic_Tutorial.Location = new Point(16, 242);
+            Pic_Tutorial.Name = "Pic_Tutorial";
+            Pic_Tutorial.Size = new Size(79, 30);
+            Pic_Tutorial.SizeMode = PictureBoxSizeMode.AutoSize;
+            Pic_Tutorial.TabIndex = 14;
+            Pic_Tutorial.TabStop = false;
+            Pic_Tutorial.Click += Button_click;
+            Pic_Tutorial.MouseEnter += Button_Hover;
+            Pic_Tutorial.MouseLeave += Button_Leave;
             // 
             // Pic_Setting
             // 
@@ -236,21 +251,6 @@
             Info_Label.Size = new Size(296, 18);
             Info_Label.Text = "ボタンにマウスを置くと、ここに説明が表示されます";
             // 
-            // Pic_Tutorial
-            // 
-            Pic_Tutorial.Anchor = AnchorStyles.None;
-            Pic_Tutorial.Cursor = Cursors.Hand;
-            Pic_Tutorial.Image = Properties.Resources.Tutorial;
-            Pic_Tutorial.Location = new Point(16, 242);
-            Pic_Tutorial.Name = "Pic_Tutorial";
-            Pic_Tutorial.Size = new Size(79, 30);
-            Pic_Tutorial.SizeMode = PictureBoxSizeMode.AutoSize;
-            Pic_Tutorial.TabIndex = 14;
-            Pic_Tutorial.TabStop = false;
-            Pic_Tutorial.Click += Button_click;
-            Pic_Tutorial.MouseEnter += Button_Hover;
-            Pic_Tutorial.MouseLeave += Button_Leave;
-            // 
             // Title
             // 
             AutoScaleDimensions = new SizeF(7F, 18F);
@@ -271,15 +271,15 @@
             tableLayoutPanel1.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)Pic_History).EndInit();
             ((System.ComponentModel.ISupportInitialize)Pic_endless).EndInit();
-            ((System.ComponentModel.ISupportInitialize)Pic_AI).EndInit();
+            ((System.ComponentModel.ISupportInitialize)Pic_Duo).EndInit();
             ((System.ComponentModel.ISupportInitialize)Pic_start).EndInit();
             ((System.ComponentModel.ISupportInitialize)Pic_LOGO).EndInit();
             tableLayoutPanel2.ResumeLayout(false);
             tableLayoutPanel2.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)Pic_Tutorial).EndInit();
             ((System.ComponentModel.ISupportInitialize)Pic_Setting).EndInit();
             statusStrip1.ResumeLayout(false);
             statusStrip1.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)Pic_Tutorial).EndInit();
             ResumeLayout(false);
             PerformLayout();
         }
@@ -296,7 +296,7 @@
         private Label label2;
         private PictureBox Pic_start;
         private PictureBox Pic_endless;
-        private PictureBox Pic_AI;
+        private PictureBox Pic_Duo;
 		private PictureBox Pic_History;
         private PictureBox Pic_Setting;
         private PictureBox Pic_Tutorial;
