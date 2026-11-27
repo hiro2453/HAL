@@ -33,47 +33,36 @@ namespace haiandro
 			}
 
 			// 3. データベースファイルのフルパスを作成
-			var connectionString = $"Data Source={dbPath}";
-			using var connection = new SqliteConnection(connectionString);
-			connection.Open();
-
-			try
+			var connectionString = $"Data Source={dbPath};Password=test";
+			using (var connection = new SqliteConnection(connectionString))
 			{
-				var sql = "SELECT * FROM Battle_History;";
+                connection.Open();
 
-				using var command2 = new SqliteCommand(sql, connection);
-				using var reader = command2.ExecuteReader();
+                try
+                {
+                    var sql = "SELECT * FROM Battle_History;";
 
-				dt.Load(reader);
+                    using var command2 = new SqliteCommand(sql, connection);
+                    using var reader = command2.ExecuteReader();
 
-				dataGridView1.DataSource = dt;
-			}
-			catch (SqliteException ex)
-			{
-				// SQLエラーが起きたときの処理をここに書く
-				Console.WriteLine($"SQLエラーが発生しました: {ex.Message}");
-				Console.WriteLine($"エラーコード: {ex.SqliteErrorCode}");
-				this.Close();
-				// 例：ロールバック処理やログ記録、ユーザーへの通知など
-			}
+                    dt.Load(reader);
 
+                    dataGridView1.DataSource = dt;
+                }
+                catch (SqliteException ex)
+                {
+                    // SQLエラーが起きたときの処理をここに書く
+                    Console.WriteLine($"SQLエラーが発生しました: {ex.Message}");
+                    Console.WriteLine($"エラーコード: {ex.SqliteErrorCode}");
+                    this.Close();
+                    // 例：ロールバック処理やログ記録、ユーザーへの通知など
+                }
+            } 
 
 			if (dataGridView1.Rows.Count == 0)
 			{
 				timer1.Enabled = true;
 			}
-
-
-			/*
-			while (reader.Read())
-			{
-				var id = reader.GetInt32(0);
-				var point = reader.GetInt32(1);
-				var mode = reader.GetString(2);
-				var battle_count = reader.GetInt32(3);
-				var date = reader.GetString(4);
-				dataGridView1.Rows.Add(id, point, mode, battle_count, date);
-			}*/
 		}
 
 		private void Cell_Click(object sender, DataGridViewCellEventArgs e)
@@ -96,26 +85,18 @@ namespace haiandro
 			string folderPath = Path.Combine(Application.StartupPath, "Data");
 			string dbPath = Path.Combine(folderPath, $"{Row_num}.db");
 			var connectionString = $"Data Source={dbPath}";
-			using var connection = new SqliteConnection(connectionString);
-
-			//2.ファイルオープン
-			connection.Open();
-
-			var sql = "SELECT * FROM Battle_detail";
-			using var command = new SqliteCommand(sql, connection);
-			using var reader = command.ExecuteReader();
-
-			dt.Load(reader);
-			dataGridView2.DataSource = dt;
-
-			/*
-			while (reader.Read())
+			using (var connection = new SqliteConnection(connectionString))
 			{
-				var bc = reader.GetInt32(0);
-				var Guess = reader.GetString(1);
-				var Answer = reader.GetString(2);
-				dataGridView2.Rows.Add(bc, Guess, Answer);
-			}*/
+                //2.ファイルオープン
+                connection.Open();
+
+                var sql = "SELECT * FROM Battle_detail";
+                using var command = new SqliteCommand(sql, connection);
+                using var reader = command.ExecuteReader();
+
+                dt.Load(reader);
+                dataGridView2.DataSource = dt;
+            }
 		}
 
 		private void tenmetu(object? sender, EventArgs e)
@@ -142,7 +123,35 @@ namespace haiandro
             SqliteConnection.ClearAllPools();
             string folderPath = Path.Combine(Application.StartupPath, "Data");
             File.Delete(folderPath);
+            Directory.CreateDirectory(folderPath);
 
+            string dbPath = Path.Combine(folderPath, "History.db");
+
+            var connectionString = new SqliteConnectionStringBuilder
+            {
+                DataSource = $"{dbPath}",
+                Password = "test" // ここに好きな鍵を設定
+            }.ToString();
+
+            using (var connection = new SqliteConnection(connectionString))
+            {
+                connection.Open();
+
+                var sql = @"
+						CREATE TABLE IF NOT EXISTS Battle_History (
+							id INTEGER NOT NULL,
+							point INTEGER NOT NULL,
+							mode TEXT NOT NULL,
+							battle_set INTEGER NOT NULL,
+							date TEXT NOT NULL
+						);";
+
+                using var command = new SqliteCommand(sql, connection);
+                command.ExecuteNonQuery();
+            }
+
+            dataGridView1.Rows.Clear();
+			dataGridView2.Rows.Clear();
         }
 	}
 }
