@@ -34,6 +34,7 @@
             statusStrip1 = new StatusStrip();
             StatusLabel = new ToolStripStatusLabel();
             groupBox2 = new GroupBox();
+            Radio_Point = new RadioButton();
             All_battle_Count = new Label();
             label1 = new Label();
             Game_battle_info = new Label();
@@ -56,7 +57,7 @@
             groupBox1.Controls.Add(A_check);
             groupBox1.Location = new Point(12, 76);
             groupBox1.Name = "groupBox1";
-            groupBox1.Size = new Size(290, 204);
+            groupBox1.Size = new Size(346, 204);
             groupBox1.TabIndex = 0;
             groupBox1.TabStop = false;
             groupBox1.Text = "カードの強さ";
@@ -83,14 +84,14 @@
             A_check.Text = "Aを最強にする";
             A_check.UseVisualStyleBackColor = true;
             A_check.CheckedChanged += A_change;
-            A_check.MouseEnter += info_A;
+            A_check.MouseEnter += Mouse_Enter;
             // 
             // statusStrip1
             // 
             statusStrip1.Items.AddRange(new ToolStripItem[] { StatusLabel });
             statusStrip1.Location = new Point(0, 447);
             statusStrip1.Name = "statusStrip1";
-            statusStrip1.Size = new Size(314, 22);
+            statusStrip1.Size = new Size(364, 22);
             statusStrip1.SizingGrip = false;
             statusStrip1.TabIndex = 1;
             statusStrip1.Text = "statusStrip1";
@@ -105,6 +106,7 @@
             // 
             // groupBox2
             // 
+            groupBox2.Controls.Add(Radio_Point);
             groupBox2.Controls.Add(All_battle_Count);
             groupBox2.Controls.Add(label1);
             groupBox2.Controls.Add(Game_battle_info);
@@ -113,17 +115,28 @@
             groupBox2.Controls.Add(Radio_Deck);
             groupBox2.Location = new Point(12, 284);
             groupBox2.Name = "groupBox2";
-            groupBox2.Size = new Size(290, 102);
+            groupBox2.Size = new Size(346, 102);
             groupBox2.TabIndex = 2;
             groupBox2.TabStop = false;
             groupBox2.Text = "ゲーム設定";
+            // 
+            // Radio_Point
+            // 
+            Radio_Point.AutoSize = true;
+            Radio_Point.Location = new Point(148, 21);
+            Radio_Point.Name = "Radio_Point";
+            Radio_Point.Size = new Size(83, 16);
+            Radio_Point.TabIndex = 7;
+            Radio_Point.Text = "ポイント制";
+            Radio_Point.UseVisualStyleBackColor = true;
+            Radio_Point.MouseEnter += Mouse_Enter;
             // 
             // All_battle_Count
             // 
             All_battle_Count.Anchor = AnchorStyles.Right;
             All_battle_Count.FlatStyle = FlatStyle.System;
             All_battle_Count.Font = new Font("ＭＳ Ｐゴシック", 12F, FontStyle.Regular, GraphicsUnit.Millimeter);
-            All_battle_Count.Location = new Point(192, 44);
+            All_battle_Count.Location = new Point(248, 44);
             All_battle_Count.Name = "All_battle_Count";
             All_battle_Count.RightToLeft = RightToLeft.Yes;
             All_battle_Count.Size = new Size(82, 46);
@@ -133,10 +146,10 @@
             // 
             // label1
             // 
-            label1.AutoSize = true;
+            label1.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             label1.FlatStyle = FlatStyle.System;
             label1.Font = new Font("ＭＳ Ｐゴシック", 12F);
-            label1.Location = new Point(184, 21);
+            label1.Location = new Point(248, 21);
             label1.Name = "label1";
             label1.Size = new Size(82, 16);
             label1.TabIndex = 5;
@@ -146,7 +159,7 @@
             // Game_battle_info
             // 
             Game_battle_info.AutoSize = true;
-            Game_battle_info.Location = new Point(6, 65);
+            Game_battle_info.Location = new Point(6, 74);
             Game_battle_info.Name = "Game_battle_info";
             Game_battle_info.Size = new Size(125, 12);
             Game_battle_info.TabIndex = 4;
@@ -154,11 +167,11 @@
             // 
             // numericUpDown1
             // 
-            numericUpDown1.Location = new Point(34, 43);
+            numericUpDown1.Location = new Point(6, 52);
             numericUpDown1.Maximum = new decimal(new int[] { 10, 0, 0, 0 });
             numericUpDown1.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
             numericUpDown1.Name = "numericUpDown1";
-            numericUpDown1.Size = new Size(74, 19);
+            numericUpDown1.Size = new Size(125, 19);
             numericUpDown1.TabIndex = 3;
             numericUpDown1.TextAlign = HorizontalAlignment.Right;
             numericUpDown1.Value = new decimal(new int[] { 1, 0, 0, 0 });
@@ -174,7 +187,7 @@
             Radio_CardCount.Text = "枚数制";
             Radio_CardCount.UseVisualStyleBackColor = true;
             Radio_CardCount.CheckedChanged += Game_Radio_change;
-            Radio_CardCount.MouseEnter += CardCount_info;
+            Radio_CardCount.MouseEnter += Mouse_Enter;
             // 
             // Radio_Deck
             // 
@@ -188,13 +201,13 @@
             Radio_Deck.Text = "デック制";
             Radio_Deck.UseVisualStyleBackColor = true;
             Radio_Deck.CheckedChanged += Game_Radio_change;
-            Radio_Deck.MouseEnter += Deck_info;
+            Radio_Deck.MouseEnter += Mouse_Enter;
             // 
             // Save_Button
             // 
             Save_Button.AutoSize = true;
             Save_Button.Font = new Font("ＭＳ ゴシック", 12F);
-            Save_Button.Location = new Point(115, 399);
+            Save_Button.Location = new Point(148, 399);
             Save_Button.Name = "Save_Button";
             Save_Button.Size = new Size(75, 32);
             Save_Button.TabIndex = 3;
@@ -205,7 +218,7 @@
             // pictureBox1
             // 
             pictureBox1.Image = Properties.Resources.Setting_Logo;
-            pictureBox1.Location = new Point(87, 12);
+            pictureBox1.Location = new Point(120, 12);
             pictureBox1.Name = "pictureBox1";
             pictureBox1.Size = new Size(131, 51);
             pictureBox1.SizeMode = PictureBoxSizeMode.AutoSize;
@@ -216,7 +229,7 @@
             // 
             AutoScaleDimensions = new SizeF(96F, 96F);
             AutoScaleMode = AutoScaleMode.Dpi;
-            ClientSize = new Size(314, 469);
+            ClientSize = new Size(364, 469);
             Controls.Add(pictureBox1);
             Controls.Add(Save_Button);
             Controls.Add(groupBox2);
@@ -231,7 +244,7 @@
             Text = "設定画面";
             TopMost = true;
             FormClosing += Exit_Check;
-            MouseHover += info_default;
+            MouseHover += Mouse_Enter;
             groupBox1.ResumeLayout(false);
             groupBox1.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)A_pic).EndInit();
@@ -261,5 +274,6 @@
         private Label label1;
         private Button Save_Button;
         private PictureBox pictureBox1;
+        private RadioButton Radio_Point;
     }
 }

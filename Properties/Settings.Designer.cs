@@ -94,5 +94,17 @@ namespace haiandro.Properties {
                 this["Warning_text"] = value;
             }
         }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool Point_option {
+            get {
+                return ((bool)(this["Point_option"]));
+            }
+            set {
+                this["Point_option"] = value;
+            }
+        }
     }
 }
