@@ -72,7 +72,7 @@ namespace haiandro
 			*/
 
             ApplicationConfiguration.Initialize();
-			Application.Run(new Game_Duo());
+			Application.Run(new Title());
 		}
 	}
 }
