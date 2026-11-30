@@ -29,16 +29,16 @@
         private void InitializeComponent()
         {
             Player1_text = new TextBox();
-            button1 = new Button();
+            Enter_Button = new Button();
             button2 = new Button();
             label1 = new Label();
             groupBox1 = new GroupBox();
             groupBox2 = new GroupBox();
             Player2_text = new TextBox();
             groupBox3 = new GroupBox();
-            Player1 = new Label();
+            Player2 = new Label();
             pictureBox1 = new PictureBox();
-            label2 = new Label();
+            Player1 = new Label();
             groupBox1.SuspendLayout();
             groupBox2.SuspendLayout();
             groupBox3.SuspendLayout();
@@ -57,32 +57,35 @@
             Player1_text.TabIndex = 0;
             Player1_text.TabStop = false;
             Player1_text.Text = "プレイヤー1";
+            Player1_text.TextChanged += Text_Change;
             // 
-            // button1
+            // Enter_Button
             // 
-            button1.AutoSize = true;
-            button1.Location = new Point(307, 312);
-            button1.Name = "button1";
-            button1.Size = new Size(75, 28);
-            button1.TabIndex = 1;
-            button1.Text = "決定";
-            button1.UseVisualStyleBackColor = true;
+            Enter_Button.AutoSize = true;
+            Enter_Button.Location = new Point(337, 239);
+            Enter_Button.Name = "Enter_Button";
+            Enter_Button.Size = new Size(75, 28);
+            Enter_Button.TabIndex = 1;
+            Enter_Button.Text = "決定";
+            Enter_Button.UseVisualStyleBackColor = true;
+            Enter_Button.Click += Enter_Button_Click;
             // 
             // button2
             // 
             button2.AutoSize = true;
-            button2.Location = new Point(12, 312);
+            button2.Location = new Point(18, 239);
             button2.Name = "button2";
             button2.Size = new Size(102, 28);
             button2.TabIndex = 2;
             button2.Text = "タイトルに戻る";
             button2.UseVisualStyleBackColor = true;
+            button2.Click += button2_Click;
             // 
             // label1
             // 
             label1.Anchor = AnchorStyles.None;
             label1.AutoSize = true;
-            label1.Location = new Point(135, 86);
+            label1.Location = new Point(139, 86);
             label1.Name = "label1";
             label1.Size = new Size(159, 18);
             label1.TabIndex = 3;
@@ -120,30 +123,31 @@
             Player2_text.TabIndex = 0;
             Player2_text.TabStop = false;
             Player2_text.Text = "プレイヤー2";
+            Player2_text.TextChanged += Text_Change;
             // 
             // groupBox3
             // 
-            groupBox3.Controls.Add(label2);
+            groupBox3.Controls.Add(Player2);
             groupBox3.Controls.Add(pictureBox1);
             groupBox3.Controls.Add(Player1);
-            groupBox3.Location = new Point(12, 170);
+            groupBox3.Location = new Point(12, 120);
             groupBox3.Name = "groupBox3";
             groupBox3.Size = new Size(406, 100);
             groupBox3.TabIndex = 6;
             groupBox3.TabStop = false;
             groupBox3.Text = "プレビュー";
             // 
-            // Player1
+            // Player2
             // 
-            Player1.Anchor = AnchorStyles.Left;
-            Player1.FlatStyle = FlatStyle.System;
-            Player1.Font = new Font("HG明朝E", 18F, FontStyle.Regular, GraphicsUnit.Point, 128);
-            Player1.Location = new Point(6, 34);
-            Player1.Name = "Player1";
-            Player1.Size = new Size(159, 29);
-            Player1.TabIndex = 4;
-            Player1.Text = "あいう";
-            Player1.TextAlign = ContentAlignment.MiddleLeft;
+            Player2.Anchor = AnchorStyles.Right;
+            Player2.FlatStyle = FlatStyle.System;
+            Player2.Font = new Font("HG明朝E", 18F, FontStyle.Regular, GraphicsUnit.Point, 128);
+            Player2.Location = new Point(246, 53);
+            Player2.Name = "Player2";
+            Player2.Size = new Size(154, 24);
+            Player2.TabIndex = 7;
+            Player2.Text = "プレイヤー2";
+            Player2.TextAlign = ContentAlignment.MiddleRight;
             // 
             // pictureBox1
             // 
@@ -155,31 +159,37 @@
             pictureBox1.TabIndex = 6;
             pictureBox1.TabStop = false;
             // 
-            // label2
+            // Player1
             // 
-            label2.Anchor = AnchorStyles.Right;
-            label2.FlatStyle = FlatStyle.System;
-            label2.Font = new Font("HG明朝E", 18F, FontStyle.Regular, GraphicsUnit.Point, 128);
-            label2.Location = new Point(246, 53);
-            label2.Name = "label2";
-            label2.Size = new Size(154, 24);
-            label2.TabIndex = 7;
-            label2.Text = "あいう";
-            label2.TextAlign = ContentAlignment.MiddleRight;
+            Player1.Anchor = AnchorStyles.Left;
+            Player1.FlatStyle = FlatStyle.System;
+            Player1.Font = new Font("HG明朝E", 18F, FontStyle.Regular, GraphicsUnit.Point, 128);
+            Player1.Location = new Point(6, 34);
+            Player1.Name = "Player1";
+            Player1.Size = new Size(159, 29);
+            Player1.TabIndex = 4;
+            Player1.Text = "プレイヤー1";
+            Player1.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // Textinput
             // 
             AutoScaleDimensions = new SizeF(7F, 18F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(429, 352);
+            ClientSize = new Size(429, 276);
             Controls.Add(groupBox3);
             Controls.Add(groupBox2);
             Controls.Add(groupBox1);
             Controls.Add(label1);
             Controls.Add(button2);
-            Controls.Add(button1);
+            Controls.Add(Enter_Button);
+            FormBorderStyle = FormBorderStyle.FixedSingle;
+            MaximizeBox = false;
+            MdiChildrenMinimizedAnchorBottom = false;
+            MinimizeBox = false;
             Name = "Textinput";
+            StartPosition = FormStartPosition.CenterScreen;
             Text = "二人の名前を入力してください";
+            TopMost = true;
             groupBox1.ResumeLayout(false);
             groupBox1.PerformLayout();
             groupBox2.ResumeLayout(false);
@@ -194,7 +204,7 @@
         #endregion
 
         private TextBox Player1_text;
-        private Button button1;
+        private Button Enter_Button;
         private Button button2;
         private Label label1;
         private GroupBox groupBox1;
@@ -202,7 +212,7 @@
         private TextBox Player2_text;
         private GroupBox groupBox3;
         private Label Player1;
-        private Label label2;
+        private Label Player2;
         private PictureBox pictureBox1;
     }
 }
