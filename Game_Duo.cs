@@ -10,10 +10,14 @@ namespace haiandro
 {
 	public partial class Game_Duo : Form
 	{
-		public Game_Duo()
+		public Game_Duo(string P1,string P2)
 		{
 			InitializeComponent();
-			Display_num(true);
+			Player1_Name.Text = P1;
+            Player2_Name.Text = P2;
+			Start_Label2.Text = $"全　{Properties.Settings.Default.set}";
+
+            Display_num(true);
 		}
 
 		private void Display_num(bool pos)
