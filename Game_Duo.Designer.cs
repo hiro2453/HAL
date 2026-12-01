@@ -28,7 +28,6 @@
         /// </summary>
         private void InitializeComponent()
         {
-            components = new System.ComponentModel.Container();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Game_Duo));
             Timer_table = new TableLayoutPanel();
             tableLayoutPanel1 = new TableLayoutPanel();
@@ -54,10 +53,9 @@
             High_button = new Button();
             Low_button = new Button();
             label2 = new Label();
-            timer1 = new System.Windows.Forms.Timer(components);
             tableLayoutPanel4 = new TableLayoutPanel();
-            Start_Label1 = new Label();
             Start_Label2 = new Label();
+            Start_Label1 = new Label();
             Timer_table.SuspendLayout();
             tableLayoutPanel1.SuspendLayout();
             tableLayoutPanel3.SuspendLayout();
@@ -169,6 +167,7 @@
             tableLayoutPanel3.RowStyles.Add(new RowStyle(SizeType.Absolute, 39F));
             tableLayoutPanel3.Size = new Size(634, 342);
             tableLayoutPanel3.TabIndex = 18;
+            tableLayoutPanel3.Visible = false;
             // 
             // Player2_Name
             // 
@@ -355,6 +354,7 @@
             Action_table.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             Action_table.Size = new Size(366, 51);
             Action_table.TabIndex = 19;
+            Action_table.Visible = false;
             // 
             // High_button
             // 
@@ -399,27 +399,13 @@
             tableLayoutPanel4.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
             tableLayoutPanel4.Controls.Add(Start_Label2, 0, 1);
             tableLayoutPanel4.Controls.Add(Start_Label1, 0, 0);
-            tableLayoutPanel4.Location = new Point(215, 159);
+            tableLayoutPanel4.Location = new Point(134, 159);
             tableLayoutPanel4.Name = "tableLayoutPanel4";
             tableLayoutPanel4.RowCount = 2;
             tableLayoutPanel4.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
             tableLayoutPanel4.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
-            tableLayoutPanel4.Size = new Size(200, 100);
+            tableLayoutPanel4.Size = new Size(366, 100);
             tableLayoutPanel4.TabIndex = 20;
-            tableLayoutPanel4.Visible = false;
-            // 
-            // Start_Label1
-            // 
-            Start_Label1.Anchor = AnchorStyles.None;
-            Start_Label1.AutoSize = true;
-            tableLayoutPanel4.SetColumnSpan(Start_Label1, 2);
-            Start_Label1.Font = new Font("游ゴシック", 16F, FontStyle.Bold, GraphicsUnit.Point, 128);
-            Start_Label1.Location = new Point(43, 10);
-            Start_Label1.Name = "Start_Label1";
-            Start_Label1.Size = new Size(113, 29);
-            Start_Label1.TabIndex = 19;
-            Start_Label1.Text = "2人プレイ";
-            Start_Label1.TextAlign = ContentAlignment.TopRight;
             // 
             // Start_Label2
             // 
@@ -427,12 +413,25 @@
             Start_Label2.AutoSize = true;
             tableLayoutPanel4.SetColumnSpan(Start_Label2, 2);
             Start_Label2.Font = new Font("メイリオ", 20F, FontStyle.Bold, GraphicsUnit.Point, 128);
-            Start_Label2.Location = new Point(50, 54);
+            Start_Label2.Location = new Point(133, 54);
             Start_Label2.Name = "Start_Label2";
             Start_Label2.Size = new Size(99, 41);
             Start_Label2.TabIndex = 20;
             Start_Label2.Text = "全？回";
-            Start_Label2.TextAlign = ContentAlignment.TopRight;
+            Start_Label2.TextAlign = ContentAlignment.MiddleCenter;
+            // 
+            // Start_Label1
+            // 
+            Start_Label1.Anchor = AnchorStyles.None;
+            Start_Label1.AutoSize = true;
+            tableLayoutPanel4.SetColumnSpan(Start_Label1, 2);
+            Start_Label1.Font = new Font("游ゴシック", 16F, FontStyle.Bold, GraphicsUnit.Point, 128);
+            Start_Label1.Location = new Point(126, 10);
+            Start_Label1.Name = "Start_Label1";
+            Start_Label1.Size = new Size(113, 29);
+            Start_Label1.TabIndex = 19;
+            Start_Label1.Text = "2人プレイ";
+            Start_Label1.TextAlign = ContentAlignment.TopRight;
             // 
             // Game_Duo
             // 
@@ -447,11 +446,14 @@
             Font = new Font("游ゴシック", 9F, FontStyle.Bold, GraphicsUnit.Point, 128);
             FormBorderStyle = FormBorderStyle.FixedSingle;
             Icon = (Icon)resources.GetObject("$this.Icon");
+            MaximizeBox = false;
+            MinimizeBox = false;
             Name = "Game_Duo";
             SizeGripStyle = SizeGripStyle.Hide;
             StartPosition = FormStartPosition.CenterScreen;
             Text = "ハイアンドロー　二人プレイ";
             TopMost = true;
+            FormClosing += Game_exit;
             Timer_table.ResumeLayout(false);
             tableLayoutPanel1.ResumeLayout(false);
             tableLayoutPanel3.ResumeLayout(false);
@@ -501,7 +503,6 @@
 		private Button Low_button;
 		private Label label2;
 		private PictureBox pictureBox2;
-		private System.Windows.Forms.Timer timer1;
         private TableLayoutPanel tableLayoutPanel4;
         private Label Start_Label1;
         private Label Start_Label2;
