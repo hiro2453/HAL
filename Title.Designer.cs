@@ -293,7 +293,6 @@
         private LinkLabel Link_Label;
         private Label label1;
         private Label Warning_label;
-        private Label label2;
         private PictureBox Pic_start;
         private PictureBox Pic_endless;
         private PictureBox Pic_Duo;
