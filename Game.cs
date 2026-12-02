@@ -222,8 +222,6 @@ namespace haiandro
                     case "Low": Low = true; break;
                 }
                 battle();
-                Console.WriteLine($">>{High}");
-                Console.WriteLine($">>{Low}");
                 Answer_label.Text = controlName;
             }
         }
