@@ -397,4 +397,10 @@
   <data name="Ready_sound" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\sound\サウンドロゴ_6.mp3;System.IO.MemoryStream, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </data>
+  <data name="Ready_sec_sound" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\sound\Countdown01-5.mp3;System.IO.MemoryStream, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="Ready_Start_sound" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\sound\Countdown01-6.mp3;System.IO.MemoryStream, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
 </root>

@@ -861,9 +861,27 @@ namespace haiandro.Properties {
         /// <summary>
         ///   System.IO.MemoryStream に類似した型 System.IO.UnmanagedMemoryStream のローカライズされたリソースを検索します。
         /// </summary>
+        internal static System.IO.UnmanagedMemoryStream Ready_sec_sound {
+            get {
+                return ResourceManager.GetStream("Ready_sec_sound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   System.IO.MemoryStream に類似した型 System.IO.UnmanagedMemoryStream のローカライズされたリソースを検索します。
+        /// </summary>
         internal static System.IO.UnmanagedMemoryStream Ready_sound {
             get {
                 return ResourceManager.GetStream("Ready_sound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   System.IO.MemoryStream に類似した型 System.IO.UnmanagedMemoryStream のローカライズされたリソースを検索します。
+        /// </summary>
+        internal static System.IO.UnmanagedMemoryStream Ready_Start_sound {
+            get {
+                return ResourceManager.GetStream("Ready_Start_sound", resourceCulture);
             }
         }
         
