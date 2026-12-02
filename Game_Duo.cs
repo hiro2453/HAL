@@ -82,7 +82,7 @@ namespace haiandro
 				//2.SQL文
 				var sql = @"CREATE TABLE Battle_detail (
 						bc	INTEGER NOT NULL,
-                        Player TEXT NOT NULL,
+						Player TEXT NOT NULL,
 						Guess	TEXT NOT NULL,
 						Result	TEXT NOT NULL,
 						Left_Card	INTEGER NOT NULL,
@@ -96,23 +96,24 @@ namespace haiandro
 			}
 
 			#endregion
-			InitializeComponent();
 
-			Player1_Name.Text = P1;
-			Player2_Name.Text = P2;
-			Start_Label2.Text = $"全 {Properties.Settings.Default.set}回";
-
-			Ready();
-		}
-
-		private async void Ready()
-		{
+			if (WaveOut.DeviceCount <= 0)
+			{
+				MessageBox.Show("出力可能なオーディオデバイスが見つからなかったため、音声なしで進行します", "出力できるオーディオデバイスが不明", MessageBoxButtons.OK, MessageBoxIcon.Error);
+				this.Close();
+				return;
+			}
 			// リソース（byte[]）をメモリストリーム経由で読み込む
 			// ※WAVファイルの場合は WaveFileReader、MP3の場合は Mp3FileReader を使用
 			_reader = new Mp3FileReader(Properties.Resources.Ready_sound);
 			_player = new WasapiPlayerBuilder().Build();
 			_player.Init(_reader);
+
+			InitializeComponent();
 			_player.Play();
+			Player1_Name.Text = P1;
+			Player2_Name.Text = P2;
+			Start_Label2.Text = $"全{Properties.Settings.Default.set}回";
 
 			// 再生が終わった（またはStopされた）ときに呼ばれる処理を登録
 			_player.PlaybackStopped += (sender, e) =>
@@ -123,20 +124,25 @@ namespace haiandro
 				_player = null;
 				_reader = null;
 
-				Ready_();
+				Ready();
 			};
-		}
 
-		private async void Ready_()
+
+		}
+		private async void Ready()
 		{
 			tableLayoutPanel3.Visible = true;
 			Action_table.Visible = true;
 			tableLayoutPanel4.Visible = false;
+			label3.Visible = false;
+			label4.Text = "3";
 			Ready_Time.Enabled = true;
 		}
 
 		private async void Start()
 		{
+			label3.Visible = true;
+
 			if (Form_end)
 			{
 				//ウィンドウが閉じられたら処理を実行しないように
@@ -159,19 +165,139 @@ namespace haiandro
 			Low = false;
 			timeup = false;
 			Answer = false;
-			//countdown();
-				if (Properties.Settings.Default.Deck_option)
-				{
-					battle_Count = Properties.Settings.Default.set * 50;
-				}
-				if (Properties.Settings.Default.Card_ALLCount)
-				{
-					battle_Count = Properties.Settings.Default.set;
-				}
-				Battle_AllCount_label.Text = battle_Count.ToString();
-				battle_Count_label.Text = now_battle.ToString();
+			countdown();
+
+            if (Properties.Settings.Default.Deck_option)
+            {
+                battle_Count = Properties.Settings.Default.set * 50;
+            }
+            if (Properties.Settings.Default.Card_ALLCount)
+            {
+                battle_Count = Properties.Settings.Default.set;
+            }
+            this.Text = $"ハイアンドロー　二人プレイ　{now_battle.ToString()}{battle_Count.ToString()}";
 		}
-		private void Display_num(bool pos)
+
+        #region カウントダウン処理
+        private async void countdown()
+        {
+            Timer_table.Visible = true;
+            Action_table.Visible = true;
+            progressBar1.Value = 0;
+            Time_down = 5.0;
+            card_num2.Text = "？";
+            Action_label.Text = "どっち？";
+            string value = progressBar1.Value.ToString();
+            char[] test = value.ToCharArray();
+            card_num1.Text = d.What_number();
+            Select_Time.Enabled = true;
+
+            if (Answer == true)
+            {
+                return;
+            }
+
+            if (Form_end)
+            {
+                //ウィンドウが閉じられたら処理を実行しないように
+                Console.WriteLine("ウィンドウ閉じられたからもう処理を行わないよ");
+                return;
+            }
+
+            await Task.Delay(100);
+            label1.Text = "0.0";
+            progressBar1.Visible = false;
+            Action_label.Text = "時間切れ";
+            Action_table.Visible = false;
+            timeup = true;
+
+            await Task.Delay(1000);
+            await Card_rool();
+            return;
+        }
+        #endregion
+
+        #region トランプをめくるアニメーション
+        private async Task Card_rool()
+        {
+            //トランプをめくるアニメーション
+            int Width = 150;
+
+            while (Right_Card.Size.Width > 5)
+            {
+                Width -= 10;
+                await Task.Delay(15);
+                Right_Card.Size = new Size(Width, 220);
+            }
+
+            string image_name = d.Card_kure();
+            Console.WriteLine(image_name);
+            Image? img = Properties.Resources.ResourceManager.GetObject(image_name) as Image;
+            Right_Card.Image = img;
+
+            while (Right_Card.Size.Width < 150)
+            {
+                Width += 10;
+                await Task.Delay(15);
+                Right_Card.Size = new Size(Width, 220);
+            }
+
+            card_num2.Text = d.What_number();
+            await Task.Delay(3000);
+            await Move_card(Right_Card.Image);
+			/*
+            if (int.Parse(Battle_AllCount_label.Text) == int.Parse(battle_Count_label.Text))
+            {
+                await Game_end();
+                return;
+            }
+			*/
+            Start();
+        }
+        #endregion
+
+        #region 右のカードを左に移動する処理
+        private async Task Move_card(Image? img)
+        {
+            move_pic.Image = img;
+            move_pic.Location = new Point(332, 116);
+            move_pic.Visible = true;
+            Right_Card.Image = Properties.Resources.card_back;
+            int x = 332;
+
+            while (move_pic.Location.X > 152)
+            {
+                x -= 10;
+                move_pic.Location = new Point(x, 116);
+                await Task.Delay(10);
+            }
+
+            Left_Card.Image = img;
+            move_pic.Visible = false;
+
+        }
+        #endregion
+
+        #region 「High」か「Low」を押した処理
+        private void button_Click(object sender, EventArgs e)
+        {
+            if (sender is Control control)
+            {
+                // デザイナーで設定した (Name) を取得
+                controlName = control.Text;
+                Console.WriteLine(controlName);
+
+                switch (controlName)
+                {
+                    case "High": High = true; break;
+                    case "Low": Low = true; break;
+                }
+                //battle();
+                Action_label.Text = controlName;
+            }
+        }
+        #endregion
+        private void Display_num(bool pos)
 		{
 			Num dis = new Num();
 			//true
@@ -226,28 +352,52 @@ namespace haiandro
 			Properties.Settings.Default.Warning_text = true;
 		}
 
-		private void Ready_Countdown(object sender, EventArgs e)
+		private void Ready_countdown(object sender, EventArgs e)
 		{
 			Ready_time--;
+			label4.Text = Ready_time.ToString();
 			if (Ready_time == 0)
 			{
+				label4.Text = "スタート！";
+			}
+			if (Ready_time == -1)
+			{
 				Ready_Time.Enabled = false;
-				Start();
+                d.Shuffle();
+                d.Card_kure();
+                card_display();
+                card_num1.Text = d.What_number();
+                Start();
 			}
 		}
 
-		private void label6_Click(object sender, EventArgs e)
-		{
-
-		}
-	}
-
-	public class Num
-    {
-        public Image? Display(char num)
+        private void CountDown(object sender, EventArgs e)
         {
-            switch (num)
-            {
+            Time_down -= 0.1;
+            label1.Text = $"{Time_down:0.0}";
+            double progress = ((5.0 - Time_down) / 5.0) * 100.0;
+            // 2. int型に変換し、念のため 0～100 の範囲内に収める
+            int barValue = Math.Clamp((int)progress, 0, 100);
+            progressBar1.Value = barValue;
+        }
+
+        #region カードを表示する処理
+        private void card_display()
+        {
+            string image_name = d.Card_kure();
+            Image? img = Properties.Resources.ResourceManager.GetObject(image_name) as Image;
+            Left_Card.Image = img;
+            card_num1.Text = d.What_number();
+        }
+        #endregion
+    }
+
+    public class Num
+	{
+		public Image? Display(char num)
+		{
+			switch (num)
+			{
 				case '0':
 					return Properties.Resources._0;
 				case '1':
@@ -269,7 +419,7 @@ namespace haiandro
 				case '9':
 					return Properties.Resources._9;
 				default: return null;
-            }
-        }
-    }
+			}
+		}
+	}
 }
