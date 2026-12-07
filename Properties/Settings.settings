@@ -3,16 +3,16 @@
   <Profiles />
   <Settings>
     <Setting Name="set" Type="System.Int32" Scope="User">
-      <Value Profile="(Default)">13</Value>
+      <Value Profile="(Default)">20</Value>
     </Setting>
     <Setting Name="A_Strong" Type="System.Boolean" Scope="User">
       <Value Profile="(Default)">False</Value>
     </Setting>
     <Setting Name="Card_ALLCount" Type="System.Boolean" Scope="User">
-      <Value Profile="(Default)">False</Value>
+      <Value Profile="(Default)">True</Value>
     </Setting>
     <Setting Name="Deck_option" Type="System.Boolean" Scope="User">
-      <Value Profile="(Default)">True</Value>
+      <Value Profile="(Default)">False</Value>
     </Setting>
     <Setting Name="ID" Type="System.Int32" Scope="User">
       <Value Profile="(Default)">1</Value>
@@ -22,6 +22,9 @@
     </Setting>
     <Setting Name="Point_option" Type="System.Boolean" Scope="User">
       <Value Profile="(Default)">False</Value>
+    </Setting>
+    <Setting Name="Hash" Type="System.String" Scope="User">
+      <Value Profile="(Default)">Null</Value>
     </Setting>
   </Settings>
 </SettingsFile>

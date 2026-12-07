@@ -25,7 +25,7 @@ namespace haiandro.Properties {
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("13")]
+        [global::System.Configuration.DefaultSettingValueAttribute("20")]
         public int set {
             get {
                 return ((int)(this["set"]));
@@ -49,7 +49,7 @@ namespace haiandro.Properties {
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        [global::System.Configuration.DefaultSettingValueAttribute("True")]
         public bool Card_ALLCount {
             get {
                 return ((bool)(this["Card_ALLCount"]));
@@ -61,7 +61,7 @@ namespace haiandro.Properties {
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("True")]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
         public bool Deck_option {
             get {
                 return ((bool)(this["Deck_option"]));
@@ -104,6 +104,18 @@ namespace haiandro.Properties {
             }
             set {
                 this["Point_option"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("Null")]
+        public string Hash {
+            get {
+                return ((string)(this["Hash"]));
+            }
+            set {
+                this["Hash"] = value;
             }
         }
     }
