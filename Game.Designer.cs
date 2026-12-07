@@ -203,14 +203,15 @@
             label1.FlatStyle = FlatStyle.System;
             label1.Font = new Font("游ゴシック", 24F, FontStyle.Bold, GraphicsUnit.Point, 0, true);
             label1.ImageAlign = ContentAlignment.MiddleRight;
-            label1.Location = new Point(121, 0);
+            label1.Location = new Point(29, 0);
             label1.Margin = new Padding(3, 0, 0, 0);
             label1.Name = "label1";
             label1.RightToLeft = RightToLeft.No;
-            label1.Size = new Size(61, 37);
+            label1.Size = new Size(153, 37);
             label1.TabIndex = 12;
             label1.Text = "5.0";
             label1.TextAlign = ContentAlignment.BottomRight;
+            label1.TextChanged += test;
             // 
             // Time
             // 

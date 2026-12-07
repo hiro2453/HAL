@@ -6,6 +6,7 @@ using System.Data;
 using System.Drawing;
 using System.Linq;
 using System.Media;
+using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -20,7 +21,8 @@ namespace haiandro
         bool End_Game = false;
         //ポイント制
         bool point = false;
-        Deck d = new Deck();
+        //Aが最強かの真偽
+        bool A_strong = Properties.Settings.Default.A_Strong;
         int battle_Count = 0;
         int now_battle = 0;
         bool Answer = false;
@@ -34,7 +36,7 @@ namespace haiandro
         bool timeup = false;
         bool Endless = false;
         int card_count = 0;
-        double Time_down = 5.0;
+        int Time_down = 50;
         string pass = "Password=test";
 
         public Game(bool endless)
@@ -103,7 +105,6 @@ namespace haiandro
             Result_Table.Visible = true;
 
             d.Shuffle();
-            d.Card_kure();
             card_display();
             card_num1.Text = d.What_number();
             Start();
@@ -163,8 +164,9 @@ namespace haiandro
         {
             Timer_table.Visible = true;
             Action_table.Visible = true;
+            progressBar1.Visible = true;
             progressBar1.Value = 0;
-            Time_down = 5.0;
+            Time_down = 50;
             card_num2.Text = "？";
             Answer_label.Text = "どっち？";
             string value = progressBar1.Value.ToString();
@@ -172,9 +174,14 @@ namespace haiandro
             card_num1.Text = d.What_number();
             Select_Time.Enabled = true;
 
-            if (Answer == true)
+            while (!timeup)
             {
-                return;
+                //待機させないと応答なし判定になる
+                await Task.Delay(10);
+                if (Answer)
+                {
+                    return;
+                }
             }
 
             if (Form_end)
@@ -187,9 +194,9 @@ namespace haiandro
             await Task.Delay(100);
             label1.Text = "0.0";
             progressBar1.Visible = false;
+            Select_Time.Enabled = false;
             Answer_label.Text = "時間切れ";
             Action_table.Visible = false;
-            timeup = true;
 
             await Task.Delay(1000);
             await Card_rool();
@@ -203,7 +210,18 @@ namespace haiandro
             string image_name = d.Card_kure();
             Image? img = Properties.Resources.ResourceManager.GetObject(image_name) as Image;
             Left_Card.Image = img;
-            card_num1.Text = d.What_number();
+            string num = d.What_number();
+            if (A_strong)
+            {
+                if (num =="A")
+                {
+                    card_num1.Text = "13";
+                }
+            }
+            else
+            {
+                card_num1.Text = d.What_number();
+            }
         }
         #endregion
 
@@ -254,12 +272,12 @@ namespace haiandro
 
             card_num2.Text = d.What_number();
             await Task.Delay(3000);
-            await Move_card(Right_Card.Image);
             if (int.Parse(Battle_AllCount_label.Text) == int.Parse(battle_Count_label.Text))
             {
                 await Game_end();
                 return;
             }
+            await Move_card(Right_Card.Image);
             Start();
         }
         #endregion
@@ -272,6 +290,7 @@ namespace haiandro
             Answer = true;
             Timer_table.Visible = false;
             Action_table.Visible = false;
+            Select_Time.Enabled = false;
 
             //アニメーション用変数宣言
             int x = 450;
@@ -357,7 +376,12 @@ namespace haiandro
                     }
                 }
             }
-
+            if (Form_end)
+            {
+                //ウィンドウが閉じられたら処理を実行しないように
+                Console.WriteLine("ウィンドウ閉じられたからもう処理を行わないよ");
+                return;
+            }
             string folderPath = Path.Combine(Application.StartupPath, "Data");
             var dbPath = Path.Combine(folderPath, $"{Data_id + 1}.db");
             var connectionString = $"Data Source={dbPath}";
@@ -401,7 +425,9 @@ namespace haiandro
                 }
                 else
                 {
-                    command.Parameters.AddWithValue("@select_time", (5.0 - double.Parse(label1.Text)).ToString());
+                    string text = Time_down.ToString("00");
+                    string display = text.Insert(text.Length - 1, "."); // 結果: "3.9" （Time=5 なら "0.5"）
+                    command.Parameters.AddWithValue("@select_time", display.ToString());
                 }
 
 
@@ -442,7 +468,12 @@ namespace haiandro
             Answer_label.Visible = true;
             Answer_label.Text = "試合終了！";
             await Task.Delay(1000);
-
+            if (Form_end)
+            {
+                //ウィンドウが閉じられたら処理を実行しないように
+                Console.WriteLine("ウィンドウ閉じられたからもう処理を行わないよ");
+                return;
+            }
             //データベース接続
             string folderPath = Path.Combine(Application.StartupPath, "Data");
             string dbPath = Path.Combine(folderPath, "History.db");
@@ -591,12 +622,115 @@ namespace haiandro
 
         private void CountDown(object sender, EventArgs e)
         {
-            Time_down -= 0.1;
-            label1.Text = $"{Time_down:0.0}";
-            double progress = ((5.0 - Time_down) / 5.0) * 100.0;
-            // 2. int型に変換し、念のため 0～100 の範囲内に収める
-            int barValue = Math.Clamp((int)progress, 0, 100);
-            progressBar1.Value = barValue;
+            Time_down--;
+            string text = Time_down.ToString("00");
+            string display = text.Insert(text.Length - 1, "."); // 結果: "3.9" （Time=5 なら "0.5"）
+            label1.Text = display;
+            progressBar1.Value = 50-Time_down;
+            Console.WriteLine(Time_down);
+        }
+
+        private void test(object sender, EventArgs e)
+        {
+            if(sender is Label time_label)
+            {
+                string time = time_label.Text;
+                if (time == "0.0")
+                {
+                    Select_Time.Enabled = false;
+                    timeup = true;
+                }
+            }
+        }
+    }
+
+    public class d
+    {
+        public static List<string> deck = new List<string>();
+        public static int n { get; set; }
+        public static int o { get; set; }
+        public static string Mark = "";
+        public static string result = "";
+        public static void Shuffle()
+        {
+            Console.OutputEncoding = Encoding.UTF8;
+            deck.Clear();
+
+            for (int i = 0; i < Properties.Settings.Default.set; i++)
+            {
+                List<string> singleDeck = new List<string>();
+                string[] suits = { "S", "H", "D", "C" };
+                string[] ranks = { "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13" };
+
+                foreach (var suit in suits)
+                {
+                    foreach (var rank in ranks)
+                    {
+                        singleDeck.Add($"{suit}{rank}");
+                    }
+                }
+
+                deck.AddRange(singleDeck);
+                Console.WriteLine($">> {i + 1}個目のデッキ完成");
+                Console.WriteLine($">> {deck.Count}");
+            }
+
+            n = deck.Count - 1;
+            o = deck.Count - 1;
+            Console.WriteLine(n);
+
+            for (int i = n; i > 0; i--)
+            {
+                int j = RandomNumberGenerator.GetInt32(0, i + 1);
+                (deck[i], deck[j]) = (deck[j], deck[i]);
+            }
+        }
+
+        public static string Card_kure()
+        {
+            string card = deck[n];
+
+            char[] test = card.ToCharArray();
+            switch (test[0])
+            {
+                case 'S':
+                    Mark = "spade";
+                    break;
+                case 'H':
+                    Mark = "heart";
+                    break;
+                case 'D':
+                    Mark = "diamond";
+                    break;
+                case 'C':
+                    Mark = "club";
+                    break;
+            }
+
+            //charをstringに変換
+            string Card_info = new string(test);
+
+            //１文字目以降を取得
+            result = Card_info.Substring(1);
+
+            n--;
+
+            return $"card_{Mark}_{result}";
+        }
+
+        public static string What_AllCard()
+        {
+            return (o - n).ToString();
+        }
+
+        public string What_Mark()
+        {
+            return Mark;
+        }
+
+        public static string What_number()
+        {
+            return result;
         }
     }
 }
