@@ -59,6 +59,10 @@
             Ready_Time = new System.Windows.Forms.Timer(components);
             Select_Time = new System.Windows.Forms.Timer(components);
             move_pic = new PictureBox();
+            label2 = new Label();
+            flowLayoutPanel3 = new FlowLayoutPanel();
+            label6 = new Label();
+            label7 = new Label();
             Timer_table.SuspendLayout();
             tableLayoutPanel1.SuspendLayout();
             tableLayoutPanel3.SuspendLayout();
@@ -72,6 +76,7 @@
             Action_table.SuspendLayout();
             tableLayoutPanel4.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)move_pic).BeginInit();
+            flowLayoutPanel3.SuspendLayout();
             SuspendLayout();
             // 
             // Timer_table
@@ -122,14 +127,14 @@
             // label4
             // 
             label4.Dock = DockStyle.Right;
-            label4.FlatStyle = FlatStyle.System;
+            label4.FlatStyle = FlatStyle.Popup;
             label4.Font = new Font("游ゴシック", 24F, FontStyle.Bold, GraphicsUnit.Point, 0, true);
             label4.ImageAlign = ContentAlignment.MiddleRight;
-            label4.Location = new Point(121, 0);
+            label4.Location = new Point(15, 0);
             label4.Margin = new Padding(3, 0, 0, 0);
             label4.Name = "label4";
             label4.RightToLeft = RightToLeft.No;
-            label4.Size = new Size(61, 37);
+            label4.Size = new Size(167, 37);
             label4.TabIndex = 12;
             label4.Text = "5.0";
             label4.TextAlign = ContentAlignment.BottomRight;
@@ -430,6 +435,10 @@
             Ready_Time.Interval = 1000;
             Ready_Time.Tick += Ready_countdown;
             // 
+            // Select_Time
+            // 
+            Select_Time.Tick += CountDown;
+            // 
             // move_pic
             // 
             move_pic.Anchor = AnchorStyles.Top | AnchorStyles.Bottom;
@@ -443,14 +452,57 @@
             move_pic.TabStop = false;
             move_pic.Visible = false;
             // 
+            // label2
+            // 
+            label2.AutoSize = true;
+            label2.Font = new Font("MS UI Gothic", 12F, FontStyle.Regular, GraphicsUnit.Point, 128);
+            label2.Location = new Point(3, 0);
+            label2.Name = "label2";
+            label2.Size = new Size(33, 16);
+            label2.TabIndex = 22;
+            label2.Text = "残り";
+            // 
+            // flowLayoutPanel3
+            // 
+            flowLayoutPanel3.AutoSize = true;
+            flowLayoutPanel3.Controls.Add(label2);
+            flowLayoutPanel3.Controls.Add(label6);
+            flowLayoutPanel3.Controls.Add(label7);
+            flowLayoutPanel3.Location = new Point(5, 383);
+            flowLayoutPanel3.Name = "flowLayoutPanel3";
+            flowLayoutPanel3.Size = new Size(115, 16);
+            flowLayoutPanel3.TabIndex = 23;
+            // 
+            // label6
+            // 
+            label6.AutoSize = true;
+            label6.Font = new Font("MS UI Gothic", 12F, FontStyle.Regular, GraphicsUnit.Point, 128);
+            label6.Location = new Point(39, 0);
+            label6.Margin = new Padding(0);
+            label6.Name = "label6";
+            label6.Size = new Size(31, 16);
+            label6.TabIndex = 23;
+            label6.Text = "222";
+            // 
+            // label7
+            // 
+            label7.AutoSize = true;
+            label7.Font = new Font("MS UI Gothic", 12F, FontStyle.Regular, GraphicsUnit.Point, 128);
+            label7.Location = new Point(73, 0);
+            label7.Name = "label7";
+            label7.Size = new Size(39, 16);
+            label7.TabIndex = 24;
+            label7.Text = "試合";
+            // 
             // Game_Duo
             // 
             AutoScaleDimensions = new SizeF(96F, 96F);
             AutoScaleMode = AutoScaleMode.Dpi;
             BackColor = SystemColors.Control;
             ClientSize = new Size(634, 411);
-            Controls.Add(move_pic);
+            Controls.Add(flowLayoutPanel3);
             Controls.Add(tableLayoutPanel4);
+            Controls.Add(move_pic);
             Controls.Add(Action_table);
             Controls.Add(tableLayoutPanel3);
             DoubleBuffered = true;
@@ -484,6 +536,8 @@
             tableLayoutPanel4.ResumeLayout(false);
             tableLayoutPanel4.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)move_pic).EndInit();
+            flowLayoutPanel3.ResumeLayout(false);
+            flowLayoutPanel3.PerformLayout();
             ResumeLayout(false);
             PerformLayout();
         }
@@ -519,5 +573,9 @@
         private System.Windows.Forms.Timer Ready_Time;
         private System.Windows.Forms.Timer Select_Time;
         private PictureBox move_pic;
+        private Label label2;
+        private FlowLayoutPanel flowLayoutPanel3;
+        private Label label6;
+        private Label label7;
     }
 }

@@ -1,28 +1,31 @@
 ﻿using Microsoft.Data.Sqlite;
 using Microsoft.ML.Data;
 using System;
+using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
 using System.Text;
 using System.Windows.Forms;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace haiandro
 {
-	public partial class History : Form
+    
+    public partial class History : Form
 	{
-		public History()
+
+        // 1. 保存したいフォルダのパスを組み立てる（例: exeと同じ階層にある「Data」フォルダ）
+        string dbPath = Path.Combine(Path.Combine(Application.StartupPath, "Data"), "History.db");
+
+        public History()
 		{
 			InitializeComponent();
 			dataGridView1.Rows.Clear();
 			dataGridView1.AutoGenerateColumns = false;
 
 			var dt = new DataTable();
-
-			// 1. 保存したいフォルダのパスを組み立てる（例: exeと同じ階層にある「Data」フォルダ）
-			string folderPath = Path.Combine(Application.StartupPath, "Data");
-			string dbPath = Path.Combine(folderPath, "History.db");
 
 			// 2. フォルダが存在しない場合は自動で作成する（※これがないとエラーになります）
 			if (!File.Exists(dbPath))
@@ -63,7 +66,9 @@ namespace haiandro
 			{
 				timer1.Enabled = true;
 			}
-		}
+
+            SqliteConnection.ClearAllPools();
+        }
 
 		private void Cell_Click(object sender, DataGridViewCellEventArgs e)
 		{
@@ -97,7 +102,9 @@ namespace haiandro
                 dt.Load(reader);
                 dataGridView2.DataSource = dt;
             }
-		}
+
+            SqliteConnection.ClearAllPools();
+        }
 
 		private void tenmetu(object? sender, EventArgs e)
 		{
@@ -110,8 +117,43 @@ namespace haiandro
 				NoMemory_label.Visible = true;
 			}
 		}
+        private void testtt(object sender, EventArgs e)
+		{
+            byte[] header = new byte[16];
+            byte[] buffer = new byte[9];
 
-		private void Delete_action(object sender, EventArgs e)
+            using (var fs = new FileStream(Path.Combine(Path.Combine(Application.StartupPath, "Data"), "save"), FileMode.Append, FileAccess.Write))
+            {
+                // 0-3: マジックナンバー "HALS"
+                Encoding.ASCII.GetBytes("HALS").CopyTo(header, 0);
+                // 4-12 
+                Array.Clear(header, 4, 12);
+
+                fs.Write(header, 0, header.Length);
+            }
+
+            using (var fs = new FileStream(Path.Combine(Path.Combine(Application.StartupPath, "Data"), "save"), FileMode.Append, FileAccess.Write))
+            {
+                // 4-6: 1バイト項目 (0〜255)
+                buffer[0] = 0x01;
+                buffer[1] = 0x12;
+                buffer[2] = 0x00;
+
+                // 7-8: 試合回数 (ビッグエンディアンで2バイト書き込み)
+                buffer[3] = 0x00;
+                buffer[4] = 0x1f;
+
+                // 9-12: 日付 (ビッグエンディアンで4バイト書き込み)
+                uint dateNum = uint.Parse(DateTime.Now.ToString("yyyyMMdd"));
+                Console.WriteLine(DateTime.Now.ToString("yyyyMMdd"));
+                BinaryPrimitives.WriteUInt32BigEndian(buffer.AsSpan(5, 4), dateNum);
+
+                fs.Write(buffer, 0, buffer.Length);
+            }
+        }
+
+
+        private void Delete_action(object sender, EventArgs e)
 		{
             DialogResult check =  MessageBox.Show("本当に削除しますか？削除すると復旧することは出来ません。", "確認", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
 
@@ -121,11 +163,10 @@ namespace haiandro
             }
 
             SqliteConnection.ClearAllPools();
-            string folderPath = Path.Combine(Application.StartupPath, "Data");
-            File.Delete(folderPath);
-            Directory.CreateDirectory(folderPath);
+            File.Delete(Path.Combine(Path.Combine(Application.StartupPath, "Data"), "History.db"));
+            Directory.CreateDirectory(Path.Combine(Application.StartupPath, "Data"));
 
-            string dbPath = Path.Combine(folderPath, "History.db");
+            string dbPath = Path.Combine(Path.Combine(Application.StartupPath, "Data"), "History.db");
 
             var connectionString = new SqliteConnectionStringBuilder
             {

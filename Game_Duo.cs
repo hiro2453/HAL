@@ -1,5 +1,6 @@
 ﻿using Microsoft.Data.Sqlite;
 using Microsoft.ML.Data;
+using System.Security.Cryptography;
 using NAudio.Wave;
 using NAudio.Wave.SampleProviders;
 using System;
@@ -12,7 +13,8 @@ using System.Windows.Forms;
 
 namespace haiandro
 {
-	public partial class Game_Duo : Form
+
+    public partial class Game_Duo : Form
 	{
 		// メソッドが終わっても消えないように、クラスのフィールドとして保持する
 		private IWavePlayer? _player;
@@ -22,7 +24,6 @@ namespace haiandro
 		bool End_Game = false;
 		//ポイント制
 		bool point = false;
-		Deck d = new Deck();
 		int battle_Count = 0;
 		int now_battle = 0;
 		bool Answer = false;
@@ -95,21 +96,24 @@ namespace haiandro
 				command2.ExecuteNonQuery();
 			}
 
-			#endregion
+            #endregion
 
+            /*
 			if (WaveOut.DeviceCount <= 0)
 			{
 				MessageBox.Show("出力可能なオーディオデバイスが見つからなかったため、音声なしで進行します", "出力できるオーディオデバイスが不明", MessageBoxButtons.OK, MessageBoxIcon.Error);
 				this.Close();
 				return;
-			}
+			}*/
+
+            /*
 			// リソース（byte[]）をメモリストリーム経由で読み込む
 			// ※WAVファイルの場合は WaveFileReader、MP3の場合は Mp3FileReader を使用
 			_reader = new Mp3FileReader(Properties.Resources.Ready_sound);
 			_player = new WasapiPlayerBuilder().Build();
 			_player.Init(_reader);
 
-			InitializeComponent();
+			
 			_player.Play();
 			Player1_Name.Text = P1;
 			Player2_Name.Text = P2;
@@ -125,9 +129,9 @@ namespace haiandro
 				_reader = null;
 
 				Ready();
-			};
-
-
+			};*/
+            InitializeComponent();
+            Ready();
 		}
 		private async void Ready()
 		{
@@ -175,6 +179,7 @@ namespace haiandro
             {
                 battle_Count = Properties.Settings.Default.set;
             }
+			label6.Text = $"{(battle_Count-now_battle)}";
             this.Text = $"ハイアンドロー　二人プレイ　{now_battle.ToString()}{battle_Count.ToString()}";
 		}
 
@@ -192,10 +197,15 @@ namespace haiandro
             card_num1.Text = d.What_number();
             Select_Time.Enabled = true;
 
-            if (Answer == true)
+            while (Time_down>0.0)
             {
-                return;
+				await Task.Delay(50);
+                if (Answer == true)
+                {
+                    return;
+                }
             }
+			Select_Time.Enabled = false;
 
             if (Form_end)
             {
@@ -204,8 +214,7 @@ namespace haiandro
                 return;
             }
 
-            await Task.Delay(100);
-            label1.Text = "0.0";
+            label4.Text = "0.0";
             progressBar1.Visible = false;
             Action_label.Text = "時間切れ";
             Action_table.Visible = false;
@@ -245,16 +254,87 @@ namespace haiandro
             card_num2.Text = d.What_number();
             await Task.Delay(3000);
             await Move_card(Right_Card.Image);
-			/*
-            if (int.Parse(Battle_AllCount_label.Text) == int.Parse(battle_Count_label.Text))
+			
+            if (int.Parse(label6.Text) == 0)
             {
-                await Game_end();
+                //await Game_end();
                 return;
             }
-			*/
+			
             Start();
         }
         #endregion
+
+		/*
+        private async Task Game_end()
+        {
+            Action_label.Visible = true;
+            Action_label.Text = "試合終了！";
+            await Task.Delay(1000);
+
+            //データベース接続
+            string folderPath = Path.Combine(Application.StartupPath, "Data");
+            string dbPath = Path.Combine(folderPath, "History.db");
+            var connectionString = $"Data Source={dbPath};{pass}";
+            using (var connection = new SqliteConnection(connectionString))
+            {
+                connection.Open();
+
+                //変数用意
+                string sql;
+                int id = 0;
+
+                //id列にいくつ行が何個あるかカウント
+                sql = "SELECT COUNT(id) FROM Battle_History";
+
+                using var command2 = new SqliteCommand(sql, connection);
+                using var reader = command2.ExecuteReader();
+
+                while (reader.Read())
+                {
+                    id = reader.GetInt32(0);
+                }
+
+                //データベース処理
+                sql = "INSERT INTO Battle_History (id, point, mode, battle_set, date) VALUES (@id, @point, @mode, @set, @date)";
+                using var command = new SqliteCommand(sql, connection);
+
+                string today = DateTime.Now.ToString("yyyy-MM-dd");
+
+                command.Parameters.Clear();
+                command.Parameters.AddWithValue("@id", id + 1);
+                command.Parameters.AddWithValue("@point", int.Parse(Point_label.Text));
+
+                if (!Endless)
+                {
+                    command.Parameters.AddWithValue("@mode", "シングルプレイ");
+                }
+                else
+                {
+                    command.Parameters.AddWithValue("@mode", "エンドレス");
+                }
+
+                command.Parameters.AddWithValue("@set", Properties.Settings.Default.set);
+                command.Parameters.AddWithValue("@date", today);
+
+                command.ExecuteNonQuery();
+
+                if (!Endless)
+                {
+                    MessageBox.Show($"試合終了。お疲れさまでした。\n\nポイント：{Point_label.Text}\n保存日時：{today}\n\nOKを押すとタイトル画面に戻ります。", "結果発表", MessageBoxButtons.OK, MessageBoxIcon.None);
+                }
+                else
+                {
+                    MessageBox.Show($"予想が外れたため終了です。\n\nポイント：{Point_label.Text}\n保存日時：{today}\n\nOKを押すとタイトル画面に戻ります。", "結果発表", MessageBoxButtons.OK, MessageBoxIcon.None);
+                }
+            }
+
+            Properties.Settings.Default.ID++;
+            Properties.Settings.Default.Save();
+            End_Game = true;
+            this.Close();
+            return;
+        }*/
 
         #region 右のカードを左に移動する処理
         private async Task Move_card(Image? img)
@@ -284,16 +364,13 @@ namespace haiandro
             if (sender is Control control)
             {
                 // デザイナーで設定した (Name) を取得
-                controlName = control.Text;
-                Console.WriteLine(controlName);
-
-                switch (controlName)
+                switch (control.Text)
                 {
                     case "High": High = true; break;
                     case "Low": Low = true; break;
                 }
                 //battle();
-                Action_label.Text = controlName;
+                Action_label.Text = control.Text;
             }
         }
         #endregion
@@ -374,7 +451,7 @@ namespace haiandro
         private void CountDown(object sender, EventArgs e)
         {
             Time_down -= 0.1;
-            label1.Text = $"{Time_down:0.0}";
+            label4.Text = $"{Time_down:0.0}";
             double progress = ((5.0 - Time_down) / 5.0) * 100.0;
             // 2. int型に変換し、念のため 0～100 の範囲内に収める
             int barValue = Math.Clamp((int)progress, 0, 100);
@@ -390,6 +467,95 @@ namespace haiandro
             card_num1.Text = d.What_number();
         }
         #endregion
+    }
+    public class dd
+    {
+        public static List<string> deck = new List<string>();
+        public static int n { get; set; }
+        public static int o { get; set; }
+        public static string Mark = "";
+        public static string result = "";
+        public static void Shuffle()
+        {
+            Console.OutputEncoding = Encoding.UTF8;
+            deck.Clear();
+
+            for (int i = 0; i < Properties.Settings.Default.set; i++)
+            {
+                List<string> singleDeck = new List<string>();
+                string[] suits = { "S", "H", "D", "C" };
+                string[] ranks = { "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13" };
+
+                foreach (var suit in suits)
+                {
+                    foreach (var rank in ranks)
+                    {
+                        singleDeck.Add($"{suit}{rank}");
+                    }
+                }
+
+                deck.AddRange(singleDeck);
+                Console.WriteLine($">> {i + 1}個目のデッキ完成");
+                Console.WriteLine($">> {deck.Count}");
+            }
+
+            n = deck.Count - 1;
+            o = deck.Count - 1;
+            Console.WriteLine(n);
+
+            for (int i = n; i > 0; i--)
+            {
+                int j = RandomNumberGenerator.GetInt32(0, i + 1);
+                (deck[i], deck[j]) = (deck[j], deck[i]);
+            }
+        }
+
+        public static string Card_kure()
+        {
+            string card = deck[n];
+
+            char[] test = card.ToCharArray();
+            switch (test[0])
+            {
+                case 'S':
+                    Mark = "spade";
+                    break;
+                case 'H':
+                    Mark = "heart";
+                    break;
+                case 'D':
+                    Mark = "diamond";
+                    break;
+                case 'C':
+                    Mark = "club";
+                    break;
+            }
+
+            //charをstringに変換
+            string Card_info = new string(test);
+
+            //１文字目以降を取得
+            result = Card_info.Substring(1);
+
+            n--;
+
+            return $"card_{Mark}_{result}";
+        }
+
+        public static string What_AllCard()
+        {
+            return (o - n).ToString();
+        }
+
+        public string What_Mark()
+        {
+            return Mark;
+        }
+
+        public static string What_number()
+        {
+            return result;
+        }
     }
 
     public class Num

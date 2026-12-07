@@ -199,11 +199,11 @@
             // 
             label1.Anchor = AnchorStyles.None;
             label1.AutoSize = true;
-            label1.Location = new Point(136, 155);
+            label1.Location = new Point(138, 155);
             label1.Name = "label1";
-            label1.Size = new Size(60, 18);
+            label1.Size = new Size(56, 18);
             label1.TabIndex = 11;
-            label1.Text = "Ver 1.0.0";
+            label1.Text = "開発段階";
             label1.TextAlign = ContentAlignment.MiddleCenter;
             // 
             // Link_Label

@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace haiandro
 {
-    internal class Deck
+    public class Deck
     {
         List<string> deck = new List<string>();
         public int n { get; set; }
