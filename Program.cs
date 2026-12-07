@@ -32,10 +32,9 @@ namespace haiandro
                 {
                     // 0-3: マジックナンバー "HALS"
                     Encoding.ASCII.GetBytes("HALS").CopyTo(header, 0);
-                    // 4-12 
-                    Array.Clear(header, 4, 12);
 
-                    fs.Write(header, 0, header.Length);
+					//4: セーブデータフォーマットバージョン
+					fs.Write(header, 0, header.Length);
                 }
                 using (var stream = File.OpenRead(dbPath))
                 {
