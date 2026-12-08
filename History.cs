@@ -8,7 +8,6 @@ using System.Data;
 using System.Drawing;
 using System.Text;
 using System.Windows.Forms;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace haiandro
 {
@@ -17,7 +16,7 @@ namespace haiandro
 	{
 
         // 1. 保存したいフォルダのパスを組み立てる（例: exeと同じ階層にある「Data」フォルダ）
-        string dbPath = Path.Combine(Path.Combine(Application.StartupPath, "Data"), "History.db");
+        string dbPath = Path.Combine(Application.StartupPath, "History.db");
 
         public History()
 		{
@@ -163,10 +162,10 @@ namespace haiandro
             }
 
             SqliteConnection.ClearAllPools();
-            File.Delete(Path.Combine(Path.Combine(Application.StartupPath, "Data"), "History.db"));
+            File.Delete(Path.Combine(Application.StartupPath, "History.db"));
             Directory.CreateDirectory(Path.Combine(Application.StartupPath, "Data"));
 
-            string dbPath = Path.Combine(Path.Combine(Application.StartupPath, "Data"), "History.db");
+            string dbPath = Path.Combine(Application.StartupPath, "History.db");
 
             var connectionString = new SqliteConnectionStringBuilder
             {

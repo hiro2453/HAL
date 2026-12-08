@@ -57,7 +57,6 @@
             NoMemory_label = new Label();
             timer1 = new System.Windows.Forms.Timer(components);
             History_Delete = new Button();
-            button1 = new Button();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
             ((System.ComponentModel.ISupportInitialize)dataGridView1).BeginInit();
             ((System.ComponentModel.ISupportInitialize)pictureBox2).BeginInit();
@@ -290,16 +289,6 @@
             History_Delete.UseVisualStyleBackColor = true;
             History_Delete.Click += Delete_action;
             // 
-            // button1
-            // 
-            button1.Location = new Point(696, 26);
-            button1.Name = "button1";
-            button1.Size = new Size(75, 23);
-            button1.TabIndex = 9;
-            button1.Text = "button1";
-            button1.UseVisualStyleBackColor = true;
-            button1.Click += testtt;
-            // 
             // History
             // 
             AutoScaleDimensions = new SizeF(96F, 96F);
@@ -307,7 +296,6 @@
             AutoSize = true;
             BackColor = SystemColors.Control;
             ClientSize = new Size(934, 504);
-            Controls.Add(button1);
             Controls.Add(History_Delete);
             Controls.Add(NoMemory_label);
             Controls.Add(label1);
@@ -357,6 +345,5 @@
         private DataGridViewTextBoxColumn Result;
         private DataGridViewTextBoxColumn Column3;
         private Button History_Delete;
-        private Button button1;
     }
 }
