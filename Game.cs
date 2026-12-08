@@ -1,4 +1,5 @@
-﻿using Microsoft.Data.Sqlite;
+﻿using haiandro.Properties;
+using Microsoft.Data.Sqlite;
 using NAudio.Wave;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -38,6 +39,7 @@ namespace haiandro
         int card_count = 0;
         int Time_down = 50;
         string pass = "test";
+        GameData GD = new GameData();
 
         public Game(bool endless)
         {
@@ -160,6 +162,14 @@ namespace haiandro
                 Battle_AllCount_label.Visible = false;
                 battle_kaime.Visible = false;
             }
+
+            if (point)
+            {
+				battle_Count_label.Visible = false;
+				battle_Slash.Text = $"{Properties.Settings.Default.set}";
+				Battle_AllCount_label.Visible = false;
+				battle_kaime.Text = "ポイント達成で終了";
+			}
         }
         #endregion
 
@@ -479,8 +489,7 @@ namespace haiandro
                 return;
             }
             //データベース接続
-            string folderPath = Path.Combine(Application.StartupPath, "Data");
-            string dbPath = Path.Combine(folderPath, "History.db");
+            string dbPath = Path.Combine(Application.StartupPath, "History.db");
             var connectionString = new SqliteConnectionStringBuilder
             {
                 DataSource = $"{dbPath}",
@@ -538,6 +547,9 @@ namespace haiandro
                     MessageBox.Show($"予想が外れたため終了です。\n\nポイント：{Point_label.Text}\n保存日時：{today}\n\nOKを押すとタイトル画面に戻ります。", "結果発表", MessageBoxButtons.OK, MessageBoxIcon.None);
                 }
             }
+
+			SqliteConnection.ClearAllPools();//SQLがファイルを手放してくれる
+			GD.HashSave(dbPath);
 
             Properties.Settings.Default.ID++;
             Properties.Settings.Default.Save();
