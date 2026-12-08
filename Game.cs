@@ -37,7 +37,7 @@ namespace haiandro
         bool Endless = false;
         int card_count = 0;
         int Time_down = 50;
-        string pass = "Password=test";
+        string pass = "test";
 
         public Game(bool endless)
         {
@@ -48,8 +48,12 @@ namespace haiandro
             #region IDを確定させるためのSQL
             // 1. フォルダを指定 -> ファイル名確定 ->SQLiteにdbファイルを指定 -> 接続
             string folderPath = Path.Combine(Application.StartupPath, "Data");
-            string dbPath = Path.Combine(folderPath, "History.db");
-            var connectionString = $"Data Source={dbPath};{pass}";
+            string dbPath = Path.Combine(Application.StartupPath, "History.db");
+            var connectionString = new SqliteConnectionStringBuilder
+            {
+                DataSource = $"{dbPath}",
+                Password = $"{pass}" // ここに好きな鍵を設定
+            }.ToString();
             using (var connection = new SqliteConnection(connectionString))
             {
                 connection.Open();
@@ -477,7 +481,11 @@ namespace haiandro
             //データベース接続
             string folderPath = Path.Combine(Application.StartupPath, "Data");
             string dbPath = Path.Combine(folderPath, "History.db");
-            var connectionString = $"Data Source={dbPath};{pass}";
+            var connectionString = new SqliteConnectionStringBuilder
+            {
+                DataSource = $"{dbPath}",
+                Password = $"{pass}" // ここに好きな鍵を設定
+            }.ToString();
             using (var connection = new SqliteConnection(connectionString))
             {
                 connection.Open();
