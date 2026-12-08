@@ -1,103 +1,72 @@
+
+using haiandro.Properties;
 using Microsoft.Data.Sqlite;
 using System.Configuration;
 using System.Data;
-using System.Reflection.Metadata;
+using System.Runtime.CompilerServices;
 using System.Runtime.Loader;
-using System.Security.Cryptography;
-using System.Text;
-using static haiandro.AI;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 namespace haiandro
 {
-	internal static class Program
-	{
-		/// <summary>
-		/// ここがアプリのスタート地点
-		/// </summary>
-		[STAThread]
-		static void Main()
-		{
-
-            // 1. 保存したい場所を確定
+    internal static class Program
+    {
+        /// <summary>
+        /// ここがアプリのスタート地点
+        /// </summary>
+        [STAThread]
+        static void Main()
+        {
+            GameData GD = new GameData();
+            // 1. 保存したいフォルダのパスを組み立てる（例: exeと同じ階層にある「Data」フォルダ）
             string folderPath = Path.Combine(Application.StartupPath, "Data");
-            string dbPath = Path.Combine(folderPath, "History");
-            byte[] header = new byte[16];
 
-            // 2. フォルダが存在しない場合は自動で作成
+            // 2. フォルダが存在しない場合は自動で作成する（※これがないとエラーになります）
             if (!Directory.Exists(folderPath))
             {
                 Directory.CreateDirectory(folderPath);
-                // usingをつけることで、作成後に自動でファイルを閉じます
-                using (FileStream fs = File.Create(dbPath))
-                {
-                    // 0-3: マジックナンバー "HALS"
-                    Encoding.ASCII.GetBytes("HALS").CopyTo(header, 0);
-
-					//4: セーブデータフォーマットバージョン
-					fs.Write(header, 0, header.Length);
-                }
-                using (var stream = File.OpenRead(dbPath))
-                {
-                    byte[] noiseKey = System.Text.Encoding.UTF8.GetBytes("test"); // 実際はもっと長く複雑な文字列にする
-
-                    // ファイルのSHA256ハッシュ値を計算
-                    var hash256Byte = System.Security.Cryptography.HMACSHA256.HashData(noiseKey, stream);
-
-                    // バイト配列を16進文字列へ変換
-                    var hash256 = Convert.ToHexString(hash256Byte).ToLowerInvariant();
-
-                    Properties.Settings.Default.Hash = hash256;
-
-                    // コンソールへ出力
-                    Console.WriteLine(hash256);
-                }
             }
-            else //ファイルを見つけた場合
+            
+            // 3. データベースファイルのフルパスを作成
+            string dbPath = Path.Combine(Application.StartupPath, "History.db");
+
+            if (!File.Exists(dbPath))
             {
-                string Hash_check;
-                using (var stream = File.OpenRead(dbPath))
+                var connectionString = new SqliteConnectionStringBuilder
                 {
-                    byte[] noiseKey = System.Text.Encoding.UTF8.GetBytes("test"); // 実際はもっと長く複雑な文字列にする
+                    DataSource = $"{dbPath}",
+                    Password = "test" // ここに好きな鍵を設定
+                }.ToString();
 
-                    // ファイルのSHA256ハッシュ値を計算
-                    var hash256Byte = System.Security.Cryptography.HMACSHA256.HashData(noiseKey, stream);
-
-                    // バイト配列を16進文字列へ変換
-                    var hash256 = Convert.ToHexString(hash256Byte).ToLowerInvariant();
-
-                    Hash_check = hash256;
-
-                    // コンソールへ出力
-                    Console.WriteLine(hash256);
-                }
-
-                if (Hash_check == Properties.Settings.Default.Hash)
+                using (var connection = new SqliteConnection(connectionString))
                 {
-                    MessageBox.Show("セーブデータが破損もしくは書き換えられていたため");
-                }
+                    connection.Open();
 
+                    var sql = @"
+						CREATE TABLE Battle_History (
+							id INTEGER NOT NULL,
+							point INTEGER NOT NULL,
+							mode TEXT NOT NULL,
+							battle_set INTEGER NOT NULL,
+							date TEXT NOT NULL
+						);";
+
+                    using var command = new SqliteCommand(sql, connection);
+                    command.ExecuteNonQuery();
+                }
+                SqliteConnection.ClearAllPools();//SQLがファイルを手放してくれる
+                GD.HashSave(dbPath);
             }
-
-            if (File.Exists(dbPath))
+            else
             {
-                // ファイルをストリームとして開く
-                using (var stream = File.OpenRead(dbPath))
+                //整合性チェック
+                if (!(GD.HashCheck(dbPath)))
                 {
-                    byte[] noiseKey = System.Text.Encoding.UTF8.GetBytes("test"); // 実際はもっと長く複雑な文字列にする
-
-                    // ファイルのSHA256ハッシュ値を計算
-                    var hash256Byte = System.Security.Cryptography.HMACSHA256.HashData(noiseKey, stream);
-
-                    // バイト配列を16進文字列へ変換
-                    var hash256 = Convert.ToHexString(hash256Byte).ToLowerInvariant();
-
-                    // コンソールへ出力
-                    Console.WriteLine(hash256);
+                    MessageBox.Show("セーブデータが破損もしくは改造されています。\nデータを再生成するためアプリを開きなおしてください。", "整合性チェック不合格", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    File.Delete(dbPath);
+                    return;
                 }
             }
-
             ApplicationConfiguration.Initialize();
-			Application.Run(new Title());
-		}
-	}
+            Application.Run(new Title());
+        }
+    }
 }
