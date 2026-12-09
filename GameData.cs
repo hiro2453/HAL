@@ -42,7 +42,7 @@ namespace haiandro.Properties
                 FileHash = hash256;
 
                 Console.WriteLine($"現在のファイル＞{FileHash}");
-                Console.WriteLine($"保存ハッシュ値＞{hash256}");
+                Console.WriteLine($"保存ハッシュ値＞{Properties.Settings.Default.Hash}");
             }
 
             if (!(FileHash == Properties.Settings.Default.Hash))
