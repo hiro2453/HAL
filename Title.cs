@@ -185,7 +185,7 @@ namespace haiandro
 						break;
 
 					case "Pic_Tutorial":
-                        string url = "https://hiro2453.github.io/HAL_Docs"; // アクセスしたいURL
+                        string url = "https://hiro2453.github.io/HAL_Docs/hajime"; // アクセスしたいURL
 
                         try
                         {
