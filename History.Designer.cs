@@ -33,10 +33,6 @@
             DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
             DataGridViewCellStyle dataGridViewCellStyle3 = new DataGridViewCellStyle();
             DataGridViewCellStyle dataGridViewCellStyle4 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle5 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle6 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle7 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle8 = new DataGridViewCellStyle();
             pictureBox1 = new PictureBox();
             dataGridView1 = new DataGridView();
             ID = new DataGridViewTextBoxColumn();
@@ -47,12 +43,6 @@
             pictureBox2 = new PictureBox();
             pictureBox3 = new PictureBox();
             dataGridView2 = new DataGridView();
-            Battle_count = new DataGridViewTextBoxColumn();
-            You_Guess = new DataGridViewTextBoxColumn();
-            Column1 = new DataGridViewTextBoxColumn();
-            Column2 = new DataGridViewTextBoxColumn();
-            Result = new DataGridViewTextBoxColumn();
-            Column3 = new DataGridViewTextBoxColumn();
             label1 = new Label();
             NoMemory_label = new Label();
             timer1 = new System.Windows.Forms.Timer(components);
@@ -87,11 +77,13 @@
             dataGridView1.ClipboardCopyMode = DataGridViewClipboardCopyMode.Disable;
             dataGridView1.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dataGridView1.Columns.AddRange(new DataGridViewColumn[] { ID, point, mode, battle_set, date });
-            dataGridView1.Location = new Point(10, 95);
+            dataGridView1.Location = new Point(12, 95);
             dataGridView1.Margin = new Padding(0);
             dataGridView1.MultiSelect = false;
             dataGridView1.Name = "dataGridView1";
             dataGridView1.ReadOnly = true;
+            dataGridView1.RowHeadersVisible = false;
+            dataGridView1.RowHeadersWidthSizeMode = DataGridViewRowHeadersWidthSizeMode.DisableResizing;
             dataGridView1.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dataGridView1.Size = new Size(450, 400);
             dataGridView1.TabIndex = 2;
@@ -179,75 +171,16 @@
             dataGridView2.AllowUserToResizeColumns = false;
             dataGridView2.AllowUserToResizeRows = false;
             dataGridView2.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            dataGridView2.Columns.AddRange(new DataGridViewColumn[] { Battle_count, You_Guess, Column1, Column2, Result, Column3 });
             dataGridView2.Location = new Point(465, 95);
             dataGridView2.Margin = new Padding(0);
             dataGridView2.MultiSelect = false;
             dataGridView2.Name = "dataGridView2";
             dataGridView2.ReadOnly = true;
+            dataGridView2.RowHeadersVisible = false;
             dataGridView2.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dataGridView2.Size = new Size(462, 400);
             dataGridView2.TabIndex = 5;
             dataGridView2.TabStop = false;
-            // 
-            // Battle_count
-            // 
-            Battle_count.DataPropertyName = "bc";
-            Battle_count.HeaderText = "戦目";
-            Battle_count.Name = "Battle_count";
-            Battle_count.ReadOnly = true;
-            Battle_count.ToolTipText = "何戦目かの列です";
-            // 
-            // You_Guess
-            // 
-            You_Guess.DataPropertyName = "Guess";
-            You_Guess.HeaderText = "予想";
-            You_Guess.Name = "You_Guess";
-            You_Guess.ReadOnly = true;
-            You_Guess.ToolTipText = "あなたがどっちに予想したかの列です";
-            // 
-            // Column1
-            // 
-            Column1.DataPropertyName = "Left_Card";
-            dataGridViewCellStyle5.Format = "N0";
-            dataGridViewCellStyle5.NullValue = "-1";
-            Column1.DefaultCellStyle = dataGridViewCellStyle5;
-            Column1.HeaderText = "左カード";
-            Column1.Name = "Column1";
-            Column1.ReadOnly = true;
-            Column1.ToolTipText = "左のカードの数字です";
-            // 
-            // Column2
-            // 
-            Column2.DataPropertyName = "Right_Card";
-            dataGridViewCellStyle6.Format = "N0";
-            dataGridViewCellStyle6.NullValue = "-1";
-            Column2.DefaultCellStyle = dataGridViewCellStyle6;
-            Column2.HeaderText = "右カード";
-            Column2.Name = "Column2";
-            Column2.ReadOnly = true;
-            Column2.ToolTipText = "右のカードの数字です";
-            // 
-            // Result
-            // 
-            Result.DataPropertyName = "Result";
-            dataGridViewCellStyle7.NullValue = "？";
-            Result.DefaultCellStyle = dataGridViewCellStyle7;
-            Result.HeaderText = "結果";
-            Result.Name = "Result";
-            Result.ReadOnly = true;
-            Result.ToolTipText = "勝敗の列です";
-            // 
-            // Column3
-            // 
-            Column3.DataPropertyName = "select_time";
-            dataGridViewCellStyle8.Format = "N1";
-            dataGridViewCellStyle8.NullValue = "-1.0";
-            Column3.DefaultCellStyle = dataGridViewCellStyle8;
-            Column3.HeaderText = "選択時間";
-            Column3.Name = "Column3";
-            Column3.ReadOnly = true;
-            Column3.ToolTipText = "選択するのにかかった時間です";
             // 
             // label1
             // 
@@ -279,7 +212,6 @@
             // 
             // History_Delete
             // 
-            History_Delete.Enabled = false;
             History_Delete.Font = new Font("Meiryo UI", 5F, FontStyle.Regular, GraphicsUnit.Millimeter, 128);
             History_Delete.Location = new Point(796, 12);
             History_Delete.Name = "History_Delete";
@@ -296,17 +228,16 @@
             AutoSize = true;
             BackColor = SystemColors.Control;
             ClientSize = new Size(934, 504);
+            Controls.Add(dataGridView1);
+            Controls.Add(pictureBox2);
             Controls.Add(History_Delete);
             Controls.Add(NoMemory_label);
             Controls.Add(label1);
             Controls.Add(dataGridView2);
             Controls.Add(pictureBox3);
-            Controls.Add(pictureBox2);
-            Controls.Add(dataGridView1);
             Controls.Add(pictureBox1);
             Font = new Font("Meiryo UI", 9F, FontStyle.Regular, GraphicsUnit.Point, 128);
             FormBorderStyle = FormBorderStyle.FixedSingle;
-            FormScreenCaptureMode = ScreenCaptureMode.HideContent;
             MaximizeBox = false;
             MinimizeBox = false;
             Name = "History";
@@ -338,12 +269,6 @@
         private Label label1;
         private Label NoMemory_label;
         private System.Windows.Forms.Timer timer1;
-        private DataGridViewTextBoxColumn Battle_count;
-        private DataGridViewTextBoxColumn You_Guess;
-        private DataGridViewTextBoxColumn Column1;
-        private DataGridViewTextBoxColumn Column2;
-        private DataGridViewTextBoxColumn Result;
-        private DataGridViewTextBoxColumn Column3;
         private Button History_Delete;
     }
 }

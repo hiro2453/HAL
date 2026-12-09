@@ -1,4 +1,5 @@
-﻿using Microsoft.Data.Sqlite;
+﻿using haiandro.Properties;
+using Microsoft.Data.Sqlite;
 using Microsoft.ML.Data;
 using System;
 using System.Buffers.Binary;
@@ -11,14 +12,16 @@ using System.Windows.Forms;
 
 namespace haiandro
 {
-    
-    public partial class History : Form
+	
+	public partial class History : Form
 	{
 
-        // 1. 保存したいフォルダのパスを組み立てる（例: exeと同じ階層にある「Data」フォルダ）
-        string dbPath = Path.Combine(Application.StartupPath, "History.db");
+		// 1. 保存したいフォルダのパスを組み立てる（例: exeと同じ階層にある「Data」フォルダ）
+		string dbPath = Path.Combine(Application.StartupPath, "History.db");
 
-        public History()
+		GameData GD = new GameData();
+
+		public History()
 		{
 			InitializeComponent();
 			dataGridView1.Rows.Clear();
@@ -38,36 +41,36 @@ namespace haiandro
 			var connectionString = $"Data Source={dbPath};Password=test";
 			using (var connection = new SqliteConnection(connectionString))
 			{
-                connection.Open();
+				connection.Open();
 
-                try
-                {
-                    var sql = "SELECT * FROM Battle_History;";
+				try
+				{
+					var sql = "SELECT * FROM Battle_History;";
 
-                    using var command2 = new SqliteCommand(sql, connection);
-                    using var reader = command2.ExecuteReader();
+					using var command2 = new SqliteCommand(sql, connection);
+					using var reader = command2.ExecuteReader();
 
-                    dt.Load(reader);
+					dt.Load(reader);
 
-                    dataGridView1.DataSource = dt;
-                }
-                catch (SqliteException ex)
-                {
-                    // SQLエラーが起きたときの処理をここに書く
-                    Console.WriteLine($"SQLエラーが発生しました: {ex.Message}");
-                    Console.WriteLine($"エラーコード: {ex.SqliteErrorCode}");
-                    this.Close();
-                    // 例：ロールバック処理やログ記録、ユーザーへの通知など
-                }
-            } 
+					dataGridView1.DataSource = dt;
+				}
+				catch (SqliteException ex)
+				{
+					// SQLエラーが起きたときの処理をここに書く
+					Console.WriteLine($"SQLエラーが発生しました: {ex.Message}");
+					Console.WriteLine($"エラーコード: {ex.SqliteErrorCode}");
+					this.Close();
+					// 例：ロールバック処理やログ記録、ユーザーへの通知など
+				}
+			} 
 
 			if (dataGridView1.Rows.Count == 0)
 			{
 				timer1.Enabled = true;
 			}
 
-            SqliteConnection.ClearAllPools();
-        }
+			SqliteConnection.ClearAllPools();
+		}
 
 		private void Cell_Click(object sender, DataGridViewCellEventArgs e)
 		{
@@ -78,7 +81,6 @@ namespace haiandro
 			}
 
 			var dt = new DataTable();
-			dataGridView2.AutoGenerateColumns = false;
 
 			// 2. クリックされた行を取得
 			DataGridViewRow clickedRow = dataGridView1.Rows[e.RowIndex];
@@ -91,19 +93,19 @@ namespace haiandro
 			var connectionString = $"Data Source={dbPath}";
 			using (var connection = new SqliteConnection(connectionString))
 			{
-                //2.ファイルオープン
-                connection.Open();
+				//2.ファイルオープン
+				connection.Open();
 
-                var sql = "SELECT * FROM Battle_detail";
-                using var command = new SqliteCommand(sql, connection);
-                using var reader = command.ExecuteReader();
+				var sql = "SELECT bc as テスト,Guess as 予想, Left_Card as 左カード, Right_Card as 右カード, Result as 結果, select_time as 選択時間 FROM Battle_detail";
+				using var command = new SqliteCommand(sql, connection);
+				using var reader = command.ExecuteReader();
 
-                dt.Load(reader);
-                dataGridView2.DataSource = dt;
-            }
+				dt.Load(reader);
+				dataGridView2.DataSource = dt;
+			}
 
-            SqliteConnection.ClearAllPools();
-        }
+			SqliteConnection.ClearAllPools();
+		}
 
 		private void tenmetu(object? sender, EventArgs e)
 		{
@@ -116,68 +118,33 @@ namespace haiandro
 				NoMemory_label.Visible = true;
 			}
 		}
-        private void testtt(object sender, EventArgs e)
+
+		private void Delete_action(object sender, EventArgs e)
 		{
-            byte[] header = new byte[16];
-            byte[] buffer = new byte[9];
+			DialogResult check =  MessageBox.Show("本当に削除しますか？削除すると復旧することは出来ません。", "確認", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
 
-            using (var fs = new FileStream(Path.Combine(Path.Combine(Application.StartupPath, "Data"), "save"), FileMode.Append, FileAccess.Write))
-            {
-                // 0-3: マジックナンバー "HALS"
-                Encoding.ASCII.GetBytes("HALS").CopyTo(header, 0);
-                // 4-12 
-                Array.Clear(header, 4, 12);
-
-                fs.Write(header, 0, header.Length);
-            }
-
-            using (var fs = new FileStream(Path.Combine(Path.Combine(Application.StartupPath, "Data"), "save"), FileMode.Append, FileAccess.Write))
-            {
-                // 4-6: 1バイト項目 (0〜255)
-                buffer[0] = 0x01;
-                buffer[1] = 0x12;
-                buffer[2] = 0x00;
-
-                // 7-8: 試合回数 (ビッグエンディアンで2バイト書き込み)
-                buffer[3] = 0x00;
-                buffer[4] = 0x1f;
-
-                // 9-12: 日付 (ビッグエンディアンで4バイト書き込み)
-                uint dateNum = uint.Parse(DateTime.Now.ToString("yyyyMMdd"));
-                Console.WriteLine(DateTime.Now.ToString("yyyyMMdd"));
-                BinaryPrimitives.WriteUInt32BigEndian(buffer.AsSpan(5, 4), dateNum);
-
-                fs.Write(buffer, 0, buffer.Length);
-            }
-        }
-
-
-        private void Delete_action(object sender, EventArgs e)
-		{
-            DialogResult check =  MessageBox.Show("本当に削除しますか？削除すると復旧することは出来ません。", "確認", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
-
-            if (check == DialogResult.No)
-            {
+			if (check == DialogResult.No)
+			{
 				return;
-            }
+			}
 
-            SqliteConnection.ClearAllPools();
-            File.Delete(Path.Combine(Application.StartupPath, "History.db"));
-            Directory.CreateDirectory(Path.Combine(Application.StartupPath, "Data"));
+			SqliteConnection.ClearAllPools();
 
             string dbPath = Path.Combine(Application.StartupPath, "History.db");
+            File.Delete(dbPath);
+			Directory.CreateDirectory(Path.Combine(Application.StartupPath, "Data"));
 
-            var connectionString = new SqliteConnectionStringBuilder
-            {
-                DataSource = $"{dbPath}",
-                Password = "test" // ここに好きな鍵を設定
-            }.ToString();
+			var connectionString = new SqliteConnectionStringBuilder
+			{
+				DataSource = $"{dbPath}",
+				Password = "test" // ここに好きな鍵を設定
+			}.ToString();
 
-            using (var connection = new SqliteConnection(connectionString))
-            {
-                connection.Open();
+			using (var connection = new SqliteConnection(connectionString))
+			{
+				connection.Open();
 
-                var sql = @"
+				var sql = @"
 						CREATE TABLE IF NOT EXISTS Battle_History (
 							id INTEGER NOT NULL,
 							point INTEGER NOT NULL,
@@ -186,12 +153,15 @@ namespace haiandro
 							date TEXT NOT NULL
 						);";
 
-                using var command = new SqliteCommand(sql, connection);
-                command.ExecuteNonQuery();
-            }
+				using var command = new SqliteCommand(sql, connection);
+				command.ExecuteNonQuery();
+			}
 
-            dataGridView1.Rows.Clear();
-			dataGridView2.Rows.Clear();
+			dataGridView1.DataSource = null;
+			dataGridView2.DataSource = null;
+            SqliteConnection.ClearAllPools();
+			GD.HashSave(dbPath);
+            timer1.Enabled = true;
         }
 	}
 }
