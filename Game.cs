@@ -61,7 +61,7 @@ namespace haiandro
 				connection.Open();
 
 				//2.SQL文
-				var sql = "SELECT COUNT(id) FROM Battle_History";
+				var sql = "SELECT COUNT(id) FROM battlesolo";
 
 				//3.SQL文を実行
 				using var command = new SqliteCommand(sql, connection);
@@ -504,7 +504,7 @@ namespace haiandro
 				int id = 0;
 
 				//id列にいくつ行が何個あるかカウント
-				sql = "SELECT COUNT(id) FROM Battle_History";
+				sql = "SELECT COUNT(id) FROM battlesolo";
 
 				using var command2 = new SqliteCommand(sql, connection);
 				using var reader = command2.ExecuteReader();
@@ -515,7 +515,7 @@ namespace haiandro
 				}
 
 				//データベース処理
-				sql = "INSERT INTO Battle_History (id, point, mode, battle_set, date) VALUES (@id, @point, @mode, @set, @date)";
+				sql = "INSERT INTO battlesolo (id, point, mode, battle_set, date) VALUES (@id, @point, @mode, @set, @date)";
 				using var command = new SqliteCommand(sql, connection);
 
 				string today = DateTime.Now.ToString("yyyy-MM-dd");
@@ -543,15 +543,6 @@ namespace haiandro
 				command.Parameters.AddWithValue("@date", today);
 
 				command.ExecuteNonQuery();
-
-				if (!Endless)
-				{
-					MessageBox.Show($"試合終了。お疲れさまでした。\n\nポイント：{Point_label.Text}\n保存日時：{today}\n\nOKを押すとタイトル画面に戻ります。", "結果発表", MessageBoxButtons.OK, MessageBoxIcon.None);
-				}
-				else
-				{
-					MessageBox.Show($"予想が外れたため終了です。\n\nポイント：{Point_label.Text}\n保存日時：{today}\n\nOKを押すとタイトル画面に戻ります。", "結果発表", MessageBoxButtons.OK, MessageBoxIcon.None);
-				}
 
 				switch (Endless, point)
 				{
