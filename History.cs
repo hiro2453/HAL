@@ -12,7 +12,7 @@ using System.Windows.Forms;
 
 namespace haiandro
 {
-	
+
 	public partial class History : Form
 	{
 
@@ -24,10 +24,13 @@ namespace haiandro
 		public History()
 		{
 			InitializeComponent();
-			dataGridView1.Rows.Clear();
-			dataGridView1.AutoGenerateColumns = false;
+			Single_Grid.Rows.Clear();
+			Duo_Grid.Rows.Clear();
+			Single_Grid.AutoGenerateColumns = false;
+			Duo_Grid.AutoGenerateColumns = false;
 
 			var dt = new DataTable();
+			var dt_duo = new DataTable();
 
 			// 2. フォルダが存在しない場合は自動で作成する（※これがないとエラーになります）
 			if (!File.Exists(dbPath))
@@ -45,14 +48,14 @@ namespace haiandro
 
 				try
 				{
-					var sql = "SELECT * FROM Battle_History;";
+					var sql = "SELECT * FROM battlesolo;";
 
-					using var command2 = new SqliteCommand(sql, connection);
-					using var reader = command2.ExecuteReader();
+					using var command = new SqliteCommand(sql, connection);
+					using var reader = command.ExecuteReader();
 
 					dt.Load(reader);
 
-					dataGridView1.DataSource = dt;
+					Single_Grid.DataSource = dt;
 				}
 				catch (SqliteException ex)
 				{
@@ -62,9 +65,34 @@ namespace haiandro
 					this.Close();
 					// 例：ロールバック処理やログ記録、ユーザーへの通知など
 				}
-			} 
+			}
 
-			if (dataGridView1.Rows.Count == 0)
+			using (var connection = new SqliteConnection(connectionString))
+			{
+				connection.Open();
+
+				try
+				{
+					var sql = "SELECT * FROM battleduo;";
+
+					using var command = new SqliteCommand(sql, connection);
+					using var reader = command.ExecuteReader();
+
+					dt_duo.Load(reader);
+
+					Duo_Grid.DataSource = dt_duo;
+				}
+				catch (SqliteException ex)
+				{
+					// SQLエラーが起きたときの処理をここに書く
+					Console.WriteLine($"SQLエラーが発生しました: {ex.Message}");
+					Console.WriteLine($"エラーコード: {ex.SqliteErrorCode}");
+					this.Close();
+					// 例：ロールバック処理やログ記録、ユーザーへの通知など
+				}
+			}
+
+			if (Single_Grid.Rows.Count == 0)
 			{
 				timer1.Enabled = true;
 			}
@@ -83,7 +111,7 @@ namespace haiandro
 			var dt = new DataTable();
 
 			// 2. クリックされた行を取得
-			DataGridViewRow clickedRow = dataGridView1.Rows[e.RowIndex];
+			DataGridViewRow clickedRow = Single_Grid.Rows[e.RowIndex];
 			int Row_num = clickedRow.Index;
 			Row_num++;
 
@@ -101,7 +129,7 @@ namespace haiandro
 				using var reader = command.ExecuteReader();
 
 				dt.Load(reader);
-				dataGridView2.DataSource = dt;
+				Details_Grid.DataSource = dt;
 			}
 
 			SqliteConnection.ClearAllPools();
@@ -121,7 +149,7 @@ namespace haiandro
 
 		private void Delete_action(object sender, EventArgs e)
 		{
-			DialogResult check =  MessageBox.Show("本当に削除しますか？削除すると復旧することは出来ません。", "確認", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+			DialogResult check = MessageBox.Show("本当に削除しますか？削除すると復旧することは出来ません。", "確認", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
 
 			if (check == DialogResult.No)
 			{
@@ -130,8 +158,8 @@ namespace haiandro
 
 			SqliteConnection.ClearAllPools();
 
-            string dbPath = Path.Combine(Application.StartupPath, "History.db");
-            File.Delete(dbPath);
+			string dbPath = Path.Combine(Application.StartupPath, "History.db");
+			File.Delete(dbPath);
 			Directory.CreateDirectory(Path.Combine(Application.StartupPath, "Data"));
 
 			var connectionString = new SqliteConnectionStringBuilder
@@ -157,11 +185,39 @@ namespace haiandro
 				command.ExecuteNonQuery();
 			}
 
-			dataGridView1.DataSource = null;
-			dataGridView2.DataSource = null;
-            SqliteConnection.ClearAllPools();
+			Single_Grid.DataSource = null;
+			Details_Grid.DataSource = null;
+			SqliteConnection.ClearAllPools();
 			GD.HashSave(dbPath);
-            timer1.Enabled = true;
-        }
+			timer1.Enabled = true;
+		}
+
+		private void Rows_Check(object sender, TabControlEventArgs e)
+		{
+			NoMemory_label.Visible = false;
+			timer1.Enabled = false;
+
+			switch (e.TabPageIndex)
+			{
+				case 0:
+					if (Single_Grid.Rows.Count == 0)
+					{
+						timer1.Enabled = true;
+					}
+					break;
+
+				case 1:
+					if (Duo_Grid.Rows.Count == 0)
+					{
+						timer1.Enabled = true;
+					}
+					break;
+			}
+			/*
+			if (sender is TabControl test)
+			{
+				Console.WriteLine(test.Name);
+			}*/
+		}
 	}
 }
