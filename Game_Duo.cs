@@ -1,6 +1,6 @@
-﻿using Microsoft.Data.Sqlite;
+﻿using haiandro.Properties;
+using Microsoft.Data.Sqlite;
 using Microsoft.ML.Data;
-using System.Security.Cryptography;
 using NAudio.Wave;
 using NAudio.Wave.SampleProviders;
 using System;
@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
+using System.Security.Cryptography;
 using System.Text;
 using System.Windows.Forms;
 
@@ -16,14 +17,13 @@ namespace haiandro
 
     public partial class Game_Duo : Form
 	{
-		// メソッドが終わっても消えないように、クラスのフィールドとして保持する
-		private IWavePlayer? _player;
-		private WaveStream? _reader;
 		//ウィンドウを閉じたかの確認用
 		bool Form_end = false;
 		bool End_Game = false;
 		//ポイント制
 		bool point = false;
+		//Aが最強かの真偽
+		bool A_strong = Properties.Settings.Default.A_Strong;
 		int battle_Count = 0;
 		int now_battle = 0;
 		bool Answer = false;
@@ -35,23 +35,32 @@ namespace haiandro
 		bool lose = false;
 		bool drow = false;
 		bool timeup = false;
+		bool Endless = false;
 		int card_count = 0;
-		double Time_down = 5.0;
+		int Time_down = 50;
 		int Ready_time = 3;
-		string pass = "Password=test";
+		string pass = "test";
+		GameData GD = new GameData();
 		public Game_Duo(string P1, string P2)
 		{
+			Properties.Settings.Default.Warning_text = false;
+			point = Properties.Settings.Default.Point_option ? true : false;
+
 			#region IDを確定させるためのSQL
 			// 1. フォルダを指定 -> ファイル名確定 ->SQLiteにdbファイルを指定 -> 接続
 			string folderPath = Path.Combine(Application.StartupPath, "Data");
-			string dbPath = Path.Combine(folderPath, "History.db");
-			var connectionString = $"Data Source={dbPath};{pass}";
+			string dbPath = Path.Combine(Application.StartupPath, "History.db");
+			var connectionString = new SqliteConnectionStringBuilder
+			{
+				DataSource = $"{dbPath}",
+				Password = $"{pass}" // ここに好きな鍵を設定
+			}.ToString();
 			using (var connection = new SqliteConnection(connectionString))
 			{
 				connection.Open();
 
 				//2.SQL文
-				var sql = "SELECT COUNT(id) FROM Battle_History";
+				var sql = "SELECT COUNT(id) FROM battleduo";
 
 				//3.SQL文を実行
 				using var command = new SqliteCommand(sql, connection);
@@ -83,7 +92,6 @@ namespace haiandro
 				//2.SQL文
 				var sql = @"CREATE TABLE Battle_detail (
 						bc	INTEGER NOT NULL,
-						Player TEXT NOT NULL,
 						Guess	TEXT NOT NULL,
 						Result	TEXT NOT NULL,
 						Left_Card	INTEGER NOT NULL,
@@ -96,9 +104,9 @@ namespace haiandro
 				command2.ExecuteNonQuery();
 			}
 
-            #endregion
+			#endregion
 
-            /*
+			/*
 			if (WaveOut.DeviceCount <= 0)
 			{
 				MessageBox.Show("出力可能なオーディオデバイスが見つからなかったため、音声なしで進行します", "出力できるオーディオデバイスが不明", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -106,7 +114,7 @@ namespace haiandro
 				return;
 			}*/
 
-            /*
+			/*
 			// リソース（byte[]）をメモリストリーム経由で読み込む
 			// ※WAVファイルの場合は WaveFileReader、MP3の場合は Mp3FileReader を使用
 			_reader = new Mp3FileReader(Properties.Resources.Ready_sound);
@@ -130,7 +138,7 @@ namespace haiandro
 
 				Ready();
 			};*/
-            InitializeComponent();
+			InitializeComponent();
             Ready();
 		}
 		private async void Ready()
@@ -189,7 +197,7 @@ namespace haiandro
             Timer_table.Visible = true;
             Action_table.Visible = true;
             progressBar1.Value = 0;
-            Time_down = 5.0;
+            Time_down = 50;
             card_num2.Text = "？";
             Action_label.Text = "どっち？";
             string value = progressBar1.Value.ToString();
@@ -197,15 +205,15 @@ namespace haiandro
             card_num1.Text = d.What_number();
             Select_Time.Enabled = true;
 
-            while (Time_down>0.0)
-            {
-				await Task.Delay(50);
-                if (Answer == true)
-                {
-                    return;
-                }
-            }
-			Select_Time.Enabled = false;
+			while (!timeup)
+			{
+				//待機させないと応答なし判定になる
+				await Task.Delay(10);
+				if (Answer)
+				{
+					return;
+				}
+			}
 
             if (Form_end)
             {
@@ -448,18 +456,18 @@ namespace haiandro
 			}
 		}
 
-        private void CountDown(object sender, EventArgs e)
-        {
-            Time_down -= 0.1;
-            label4.Text = $"{Time_down:0.0}";
-            double progress = ((5.0 - Time_down) / 5.0) * 100.0;
-            // 2. int型に変換し、念のため 0～100 の範囲内に収める
-            int barValue = Math.Clamp((int)progress, 0, 100);
-            progressBar1.Value = barValue;
-        }
+		private void CountDown(object sender, EventArgs e)
+		{
+			Time_down--;
+			string text = Time_down.ToString("00");
+			string display = text.Insert(text.Length - 1, "."); // 結果: "3.9" （Time=5 なら "0.5"）
+			label4.Text = display;
+			progressBar1.Value = 50 - Time_down;
+			Console.WriteLine(Time_down);
+		}
 
-        #region カードを表示する処理
-        private void card_display()
+		#region カードを表示する処理
+		private void card_display()
         {
             string image_name = d.Card_kure();
             Image? img = Properties.Resources.ResourceManager.GetObject(image_name) as Image;
