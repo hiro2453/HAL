@@ -68,7 +68,7 @@ namespace haiandro
 
         private void Game_Radio_change(object sender, EventArgs e)
         {
-            label1.Text = "行う試合数";
+            label1.Text = "合計試合数";
 
             if (Radio_CardCount.Checked)
             {
