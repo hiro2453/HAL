@@ -700,7 +700,11 @@ namespace haiandro
 			Console.OutputEncoding = Encoding.UTF8;
 			deck.Clear();
 
-			for (int i = 0; i < Properties.Settings.Default.set; i++)
+			//カード枚数に応じて作成するデックを決める
+			double deck_countcheck = Properties.Settings.Default.set / 50.0;
+			double _Math = Math.Ceiling(deck_countcheck);
+
+			for (int i = 0; i < (int)_Math; i++)
 			{
 				List<string> singleDeck = new List<string>();
 				string[] suits = { "S", "H", "D", "C" };
