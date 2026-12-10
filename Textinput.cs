@@ -19,6 +19,7 @@ namespace haiandro
         {
             if (sender is TextBox btn)
             {
+                Console.WriteLine(btn.Name);
                 switch (btn.Name)
                 {
                     case "Player1_text":
@@ -35,7 +36,7 @@ namespace haiandro
 
                     case "Player2_text":
 
-                        Player2_text.Text = Player2_text.Text;
+                        Player2.Text = Player2_text.Text;
 
                         if (Player2.Text == "")
                         {
@@ -62,7 +63,14 @@ namespace haiandro
                 return;
             }
 
-            using (var game = new Game_Duo(Player1_text.Text, Player2_text.Text))
+            string p1 = Player1_text.Text;
+            string p2 = Player2_text.Text;
+
+            Console.WriteLine($"player1 >{p1}");
+            Console.WriteLine($"player2 >{p2}");
+
+            this.Hide();
+            using (var game = new Game_Duo(p1, p2))
             {
                 game.ShowDialog();
             }
