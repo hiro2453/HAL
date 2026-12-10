@@ -152,6 +152,7 @@ namespace haiandro
 							name_window.ShowDialog();
 						}*/
 
+
                         using (var game = new Game_Duo("俺1さん", "私2さん"))
                         {
                             game.ShowDialog();
