@@ -334,7 +334,7 @@ namespace haiandro
 			//トランプをめくるアニメーション
 			int Width = 150;
 
-			while (Right_Card.Size.Width > 5)
+			while (Width > 5)
 			{
 				Width -= 10;
 				await Task.Delay(15);
@@ -342,9 +342,20 @@ namespace haiandro
 			}
 			string image_name = d.Card_kure();
 			Image? img = Properties.Resources.ResourceManager.GetObject(image_name) as Image;
-			Right_Card.Image = img;
 
-			while (Right_Card.Size.Width < 150)
+            if (img == null)
+            {
+                // 画像が取得できなかった場合、何が渡されたかメッセージボックスやデバッグ出力で知らせる
+                MessageBox.Show($"画像が見つかりません: 「{image_name}」");
+            }
+            else
+            {
+                Right_Card.Image = img;
+            }
+
+            Right_Card.Image = img;
+
+			while (Width < 150)
 			{
 				Width += 10;
 				await Task.Delay(15);
