@@ -60,6 +60,7 @@ namespace haiandro
 					var sql = @"
 						CREATE TABLE battleduo (
 						id INTEGER NOT NULL,
+						mode INTEGER NOT NULL,
 						player1 TEXT NOT NULL,
 						player2 TEXT NOT NULL,
 						winer TEXT NOT NULL,
