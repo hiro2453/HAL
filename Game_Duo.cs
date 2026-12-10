@@ -115,10 +115,30 @@ namespace haiandro
             Player1_Name.Text = P1;
 			Player2_Name.Text = P2;
             Start_Label2.Text = $"全{Properties.Settings.Default.set}回";
-            Ready();
+			Ready();
 		}
 		private async void Ready()
 		{
+			tableLayoutPanel4.Visible = true;
+			tableLayoutPanel3.Visible = false;
+			Action_table.Visible = false;
+			await Task.Delay(2000);
+
+            Start_Label1.Text = Start_Label2.Text;
+            int start_p = RandomNumberGenerator.GetInt32(2);
+			if (start_p==0)
+			{
+                player1 = true;
+				Start_Label2.Text = $"最初は{Player1_Name.Text}の番です";
+			}
+			else
+			{
+				player2 = true;
+				Start_Label2.Text = $"最初は{Player2_Name.Text}の番です";
+			}
+
+            await Task.Delay(3000);
+
 			tableLayoutPanel3.Visible = true;
 			Action_table.Visible = true;
 			tableLayoutPanel4.Visible = false;
