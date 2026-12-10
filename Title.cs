@@ -146,13 +146,17 @@ namespace haiandro
 						break;
 
 					case "Pic_Duo":
-						MessageBox.Show("まだ未実装です。", "作者から", MessageBoxButtons.OK, MessageBoxIcon.Error);
-						/*
+                        /*
 						using (var name_window = new Textinput())
 						{
 							name_window.ShowDialog();
 						}*/
-						break;
+
+                        using (var game = new Game_Duo("俺1さん", "私2さん"))
+                        {
+                            game.ShowDialog();
+                        }
+                        break;
 
 					case "Pic_endless":
 						using (var Game_window = new Game(true))
