@@ -719,7 +719,7 @@ namespace haiandro
 			Form_end = true;
 			SqliteConnection.ClearAllPools();//SQLがファイルを手放してくれる
 			string folderPath = Path.Combine(Application.StartupPath, "Data");
-			var dbPath = Path.Combine(folderPath, $"{Data_id + 1}.db");
+			var dbPath = Path.Combine(folderPath, $"d{Data_id + 1}.db");
 			File.Delete(dbPath);
 			Properties.Settings.Default.Warning_text = true;
 		}
