@@ -60,9 +60,14 @@
             Select_Time = new System.Windows.Forms.Timer(components);
             move_pic = new PictureBox();
             label2 = new Label();
-            flowLayoutPanel3 = new FlowLayoutPanel();
+            battle_count_table = new FlowLayoutPanel();
             label6 = new Label();
             label7 = new Label();
+            Result_Table = new TableLayoutPanel();
+            Result_img = new PictureBox();
+            flowLayoutPanel3 = new FlowLayoutPanel();
+            Battle_Count_label = new Label();
+            label10 = new Label();
             Timer_table.SuspendLayout();
             tableLayoutPanel1.SuspendLayout();
             tableLayoutPanel3.SuspendLayout();
@@ -76,6 +81,9 @@
             Action_table.SuspendLayout();
             tableLayoutPanel4.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)move_pic).BeginInit();
+            battle_count_table.SuspendLayout();
+            Result_Table.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)Result_img).BeginInit();
             flowLayoutPanel3.SuspendLayout();
             SuspendLayout();
             // 
@@ -127,17 +135,16 @@
             // label4
             // 
             label4.Dock = DockStyle.Right;
-            label4.FlatStyle = FlatStyle.Popup;
             label4.Font = new Font("游ゴシック", 24F, FontStyle.Bold, GraphicsUnit.Point, 0, true);
             label4.ImageAlign = ContentAlignment.MiddleRight;
-            label4.Location = new Point(15, 0);
+            label4.Location = new Point(20, 0);
             label4.Margin = new Padding(3, 0, 0, 0);
             label4.Name = "label4";
             label4.RightToLeft = RightToLeft.No;
-            label4.Size = new Size(167, 37);
+            label4.Size = new Size(162, 37);
             label4.TabIndex = 12;
-            label4.Text = "5.0";
-            label4.TextAlign = ContentAlignment.BottomRight;
+            label4.Text = "スタート！";
+            label4.TextAlign = ContentAlignment.MiddleRight;
             // 
             // progressBar1
             // 
@@ -462,16 +469,16 @@
             label2.TabIndex = 22;
             label2.Text = "残り";
             // 
-            // flowLayoutPanel3
+            // battle_count_table
             // 
-            flowLayoutPanel3.AutoSize = true;
-            flowLayoutPanel3.Controls.Add(label2);
-            flowLayoutPanel3.Controls.Add(label6);
-            flowLayoutPanel3.Controls.Add(label7);
-            flowLayoutPanel3.Location = new Point(5, 383);
-            flowLayoutPanel3.Name = "flowLayoutPanel3";
-            flowLayoutPanel3.Size = new Size(115, 16);
-            flowLayoutPanel3.TabIndex = 23;
+            battle_count_table.AutoSize = true;
+            battle_count_table.Controls.Add(label2);
+            battle_count_table.Controls.Add(label6);
+            battle_count_table.Controls.Add(label7);
+            battle_count_table.Location = new Point(5, 383);
+            battle_count_table.Name = "battle_count_table";
+            battle_count_table.Size = new Size(115, 16);
+            battle_count_table.TabIndex = 23;
             // 
             // label6
             // 
@@ -494,6 +501,63 @@
             label7.TabIndex = 24;
             label7.Text = "試合";
             // 
+            // Result_Table
+            // 
+            Result_Table.ColumnCount = 1;
+            Result_Table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            Result_Table.Controls.Add(Result_img, 0, 0);
+            Result_Table.Location = new Point(255, 350);
+            Result_Table.Name = "Result_Table";
+            Result_Table.RowCount = 1;
+            Result_Table.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
+            Result_Table.Size = new Size(123, 48);
+            Result_Table.TabIndex = 24;
+            Result_Table.Visible = false;
+            // 
+            // Result_img
+            // 
+            Result_img.Anchor = AnchorStyles.Top | AnchorStyles.Bottom;
+            Result_img.Image = Properties.Resources.LOSE;
+            Result_img.Location = new Point(10, 0);
+            Result_img.Margin = new Padding(10, 0, 10, 0);
+            Result_img.Name = "Result_img";
+            Result_img.Size = new Size(103, 48);
+            Result_img.SizeMode = PictureBoxSizeMode.StretchImage;
+            Result_img.TabIndex = 17;
+            Result_img.TabStop = false;
+            Result_img.Visible = false;
+            // 
+            // flowLayoutPanel3
+            // 
+            flowLayoutPanel3.AutoSize = true;
+            flowLayoutPanel3.Controls.Add(Battle_Count_label);
+            flowLayoutPanel3.Controls.Add(label10);
+            flowLayoutPanel3.Location = new Point(5, 351);
+            flowLayoutPanel3.Name = "flowLayoutPanel3";
+            flowLayoutPanel3.Size = new Size(115, 16);
+            flowLayoutPanel3.TabIndex = 25;
+            // 
+            // Battle_Count_label
+            // 
+            Battle_Count_label.AutoSize = true;
+            Battle_Count_label.Font = new Font("MS UI Gothic", 12F, FontStyle.Regular, GraphicsUnit.Point, 128);
+            Battle_Count_label.Location = new Point(0, 0);
+            Battle_Count_label.Margin = new Padding(0);
+            Battle_Count_label.Name = "Battle_Count_label";
+            Battle_Count_label.Size = new Size(31, 16);
+            Battle_Count_label.TabIndex = 23;
+            Battle_Count_label.Text = "222";
+            // 
+            // label10
+            // 
+            label10.AutoSize = true;
+            label10.Font = new Font("MS UI Gothic", 12F, FontStyle.Regular, GraphicsUnit.Point, 128);
+            label10.Location = new Point(34, 0);
+            label10.Name = "label10";
+            label10.Size = new Size(39, 16);
+            label10.TabIndex = 24;
+            label10.Text = "回目";
+            // 
             // Game_Duo
             // 
             AutoScaleDimensions = new SizeF(96F, 96F);
@@ -501,6 +565,8 @@
             BackColor = SystemColors.Control;
             ClientSize = new Size(634, 411);
             Controls.Add(flowLayoutPanel3);
+            Controls.Add(Result_Table);
+            Controls.Add(battle_count_table);
             Controls.Add(tableLayoutPanel4);
             Controls.Add(move_pic);
             Controls.Add(Action_table);
@@ -536,6 +602,10 @@
             tableLayoutPanel4.ResumeLayout(false);
             tableLayoutPanel4.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)move_pic).EndInit();
+            battle_count_table.ResumeLayout(false);
+            battle_count_table.PerformLayout();
+            Result_Table.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)Result_img).EndInit();
             flowLayoutPanel3.ResumeLayout(false);
             flowLayoutPanel3.PerformLayout();
             ResumeLayout(false);
@@ -574,8 +644,13 @@
         private System.Windows.Forms.Timer Select_Time;
         private PictureBox move_pic;
         private Label label2;
-        private FlowLayoutPanel flowLayoutPanel3;
+        private FlowLayoutPanel battle_count_table;
         private Label label6;
         private Label label7;
+        private TableLayoutPanel Result_Table;
+        private PictureBox Result_img;
+        private FlowLayoutPanel flowLayoutPanel3;
+        private Label Battle_Count_label;
+        private Label label10;
     }
 }

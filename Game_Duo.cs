@@ -24,6 +24,12 @@ namespace haiandro
 		bool point = false;
 		//Aが最強かの真偽
 		bool A_strong = Properties.Settings.Default.A_Strong;
+        //プレイヤーの得点
+        int player1_pt = 0;
+        int player2_pt = 0;
+        //どのプレイヤー番？
+        bool player1 = false;
+        bool player2 = false;
 		int battle_Count = 0;
 		int now_battle = 0;
 		bool Answer = false;
@@ -35,7 +41,6 @@ namespace haiandro
 		bool lose = false;
 		bool drow = false;
 		bool timeup = false;
-		bool Endless = false;
 		int card_count = 0;
 		int Time_down = 50;
 		int Ready_time = 3;
@@ -77,7 +82,7 @@ namespace haiandro
 
 			#region 試合の詳細を記録するためのSQL
 			//1.試合データ作成
-			dbPath = Path.Combine(folderPath, $"{Data_id + 1}.db");
+			dbPath = Path.Combine(folderPath, $"d{Data_id + 1}.db");
 
 			if (File.Exists(dbPath))
 			{
@@ -89,56 +94,27 @@ namespace haiandro
 			{
 				connection.Open();
 
-				//2.SQL文
-				var sql = @"CREATE TABLE Battle_detail (
-						bc	INTEGER NOT NULL,
-						Guess	TEXT NOT NULL,
-						Result	TEXT NOT NULL,
-						Left_Card	INTEGER NOT NULL,
-						Right_Card	INTEGER NOT NULL,
-						select_time	TEXT NOT NULL
-					);";
+                //2.SQL文
+                var sql = @"CREATE TABLE battledetail (
+						id INTEGER NOT NULL,
+						playerName TEXT NOT NULL,
+						guess TEXT NOT NULL,
+						LeftCard TEXT NOT NULL,
+						RightCard TEXT NOT NULL,
+						result TEXT NOT NULL,
+						SelectTime TEXT NOT NULL
+						);";
 
-				//3.テーブル作成
-				using var command2 = new SqliteCommand(sql, connection);
+                //3.テーブル作成
+                using var command2 = new SqliteCommand(sql, connection);
 				command2.ExecuteNonQuery();
 			}
+            #endregion
 
-			#endregion
-
-			/*
-			if (WaveOut.DeviceCount <= 0)
-			{
-				MessageBox.Show("出力可能なオーディオデバイスが見つからなかったため、音声なしで進行します", "出力できるオーディオデバイスが不明", MessageBoxButtons.OK, MessageBoxIcon.Error);
-				this.Close();
-				return;
-			}*/
-
-			/*
-			// リソース（byte[]）をメモリストリーム経由で読み込む
-			// ※WAVファイルの場合は WaveFileReader、MP3の場合は Mp3FileReader を使用
-			_reader = new Mp3FileReader(Properties.Resources.Ready_sound);
-			_player = new WasapiPlayerBuilder().Build();
-			_player.Init(_reader);
-
-			
-			_player.Play();
-			Player1_Name.Text = P1;
+            InitializeComponent();
+            Player1_Name.Text = P1;
 			Player2_Name.Text = P2;
-			Start_Label2.Text = $"全{Properties.Settings.Default.set}回";
-
-			// 再生が終わった（またはStopされた）ときに呼ばれる処理を登録
-			_player.PlaybackStopped += (sender, e) =>
-			{
-				// 再生終了後に実行したい処理（例：リソースの片付けや次の処理）
-				_player?.Dispose();
-				_reader?.Dispose();
-				_player = null;
-				_reader = null;
-
-				Ready();
-			};*/
-			InitializeComponent();
+            Start_Label2.Text = $"全{Properties.Settings.Default.set}回";
             Ready();
 		}
 		private async void Ready()
@@ -170,7 +146,9 @@ namespace haiandro
 			}
 
 			now_battle++;
-			win = false;
+            Battle_Count_label.Text = now_battle.ToString();
+
+            win = false;
 			lose = false;
 			drow = false;
 			High = false;
@@ -187,6 +165,7 @@ namespace haiandro
             {
                 battle_Count = Properties.Settings.Default.set;
             }
+
 			label6.Text = $"{(battle_Count-now_battle)}";
             this.Text = $"ハイアンドロー　二人プレイ　{now_battle.ToString()}{battle_Count.ToString()}";
 		}
@@ -240,7 +219,7 @@ namespace haiandro
             //トランプをめくるアニメーション
             int Width = 150;
 
-            while (Right_Card.Size.Width > 5)
+            while (Width > 5)
             {
                 Width -= 10;
                 await Task.Delay(15);
@@ -252,7 +231,7 @@ namespace haiandro
             Image? img = Properties.Resources.ResourceManager.GetObject(image_name) as Image;
             Right_Card.Image = img;
 
-            while (Right_Card.Size.Width < 150)
+            while (Width < 150)
             {
                 Width += 10;
                 await Task.Delay(15);
@@ -374,14 +353,322 @@ namespace haiandro
                 // デザイナーで設定した (Name) を取得
                 switch (control.Text)
                 {
-                    case "High": High = true; break;
-                    case "Low": Low = true; break;
+                    case "High": 
+                        High = true;
+                        High_button.Enabled = false;
+                        Low_button.Visible = false;
+                        break;
+                    case "Low": 
+                        Low = true;
+                        Low_button.Enabled = false;
+                        Low_button.Visible = false;
+                        break;
                 }
-                //battle();
-                Action_label.Text = control.Text;
+                battle();
             }
         }
         #endregion
+
+        #region 勝負する処理
+        private async void battle()
+        {
+            //色々な処理
+            Answer = true;
+            Timer_table.Visible = false;
+            Select_Time.Enabled = false;
+            Action_label.Visible= false;
+
+            await Task.Delay(1000);
+
+            //トランプをめくるアニメーション
+            int Width = 150;
+
+            while (Width > 5)
+            {
+                Width -= 10;
+                await Task.Delay(15);
+                Right_Card.Size = new Size(Width, 220);
+            }
+            string image_name = d.Card_kure();
+            Image? img = Properties.Resources.ResourceManager.GetObject(image_name) as Image;
+
+            if (img == null)
+            {
+                // 画像が取得できなかった場合、何が渡されたかメッセージボックスやデバッグ出力で知らせる
+                MessageBox.Show($"画像が見つかりません: 「{image_name}」");
+            }
+            else
+            {
+                Right_Card.Image = img;
+            }
+
+            Right_Card.Image = img;
+
+            while (Width < 150)
+            {
+                Width += 10;
+                await Task.Delay(15);
+                Right_Card.Size = new Size(Width, 220);
+            }
+
+            card_num2.Text = d.What_number();
+
+            //引き分けかの判定
+            if (int.Parse(card_num1.Text) == int.Parse(card_num2.Text))
+            {
+                await Result_display('d');
+            }
+            else
+            {
+                //Highを選んだ時の処理
+                if (High == true)
+                {
+                    if (int.Parse(card_num1.Text) < int.Parse(card_num2.Text))
+                    {
+                        Console.WriteLine($"[デバック]あなたの勝ちです");
+                        await Result_display('w');
+                    }
+                    else
+                    {
+                        Console.WriteLine($"[デバック]あなたの負けです");
+                        await Result_display('l');
+                    }
+                }
+
+                //Lowを選んだ時の処理
+                if (Low == true)
+                {
+                    if (int.Parse(card_num1.Text) > int.Parse(card_num2.Text))
+                    {
+                        Console.WriteLine($"[デバック]あなたの勝ちです");
+                        await Result_display('w');
+                    }
+                    else
+                    {
+                        Console.WriteLine($"[デバック]あなたの負けです");
+                        await Result_display('l');
+                    }
+                }
+            }
+            if (Form_end)
+            {
+                //ウィンドウが閉じられたら処理を実行しないように
+                Console.WriteLine("ウィンドウ閉じられたからもう処理を行わないよ");
+                return;
+            }
+            string folderPath = Path.Combine(Application.StartupPath, "Data");
+            var dbPath = Path.Combine(folderPath, $"d{Data_id + 1}.db");
+            var connectionString = $"Data Source={dbPath}";
+            using (var connection = new SqliteConnection(connectionString))
+            {
+                connection.Open();
+
+                var sql = "INSERT INTO battledetail (id,playerName,guess,LeftCard,RightCard,result,SelectTime) VALUES (@id, @playerName, @guess, @LeftCard, @RightCard, @result, @SelectTime)";
+                using var command = new SqliteCommand(sql, connection);
+
+                command.Parameters.AddWithValue("@id", int.Parse(Battle_Count_label.Text));
+                if (player1)
+                {
+                    command.Parameters.AddWithValue("@playerName", $"{Player1_Name.Text}");
+                }
+                else
+                {
+                    command.Parameters.AddWithValue("@playerName", $"{Player2_Name.Text}");
+                }
+
+                if (timeup)
+                {
+                    command.Parameters.AddWithValue("@guess", "未選択");
+                }
+                else
+                {
+                    command.Parameters.AddWithValue("@guess", controlName);
+                }
+
+                command.Parameters.AddWithValue("@LeftCard", int.Parse(card_num1.Text));
+                command.Parameters.AddWithValue("@RightCard", int.Parse(card_num2.Text));
+
+                if (win)
+                {
+                    command.Parameters.AddWithValue("@result", "勝ち");
+                }
+                if (lose)
+                {
+                    command.Parameters.AddWithValue("@result", "負け");
+                }
+                if (drow)
+                {
+                    command.Parameters.AddWithValue("@result", "ひきわけ");
+                }
+
+                if (timeup)
+                {
+                    command.Parameters.AddWithValue("@SelectTime", "時間切れ");
+                }
+                else
+                {
+                    string text = Time_down.ToString("00");
+                    string display = text.Insert(text.Length - 1, "."); // 結果: "3.9" （Time=5 なら "0.5"）
+                    command.Parameters.AddWithValue("@SelectTime", display.ToString());
+                }
+
+
+                command.ExecuteNonQuery();
+            }
+
+
+            await Task.Delay(1000);
+
+            if (point)
+            {
+                if (player1_pt == Properties.Settings.Default.set || player2_pt == Properties.Settings.Default.set)
+                {
+                    await Game_end();
+                    return;
+                }
+            }
+
+            if (int.Parse(Battle_Count_label.Text) == battle_Count)
+            {
+                await Game_end();
+                return;
+            }
+
+            await Move_card(Right_Card.Image);
+            Start();
+        }
+        #endregion
+
+        private async Task Game_end()
+        {
+            Action_table.Visible = true;
+            High_button.Visible = false;
+            Low_button.Visible = false;
+            Action_label.Text = "試合終了";
+
+            await Task.Delay(1000);
+
+            if (Form_end)
+            {
+                //ウィンドウが閉じられたら処理を実行しないように
+                Console.WriteLine("ウィンドウ閉じられたからもう処理を行わないよ");
+                return;
+            }
+            //データベース接続
+            string dbPath = Path.Combine(Application.StartupPath, "History.db");
+            var connectionString = new SqliteConnectionStringBuilder
+            {
+                DataSource = $"{dbPath}",
+                Password = $"{pass}" // ここに好きな鍵を設定
+            }.ToString();
+            using (var connection = new SqliteConnection(connectionString))
+            {
+                connection.Open();
+
+                //変数用意
+                string sql;
+                int id = 0;
+
+                //id列にいくつ行が何個あるかカウント
+                sql = "SELECT COUNT(id) FROM battlesduo";
+
+                using var command2 = new SqliteCommand(sql, connection);
+                using var reader = command2.ExecuteReader();
+
+                while (reader.Read())
+                {
+                    id = reader.GetInt32(0);
+                }
+
+                //データベース処理
+                sql = "INSERT INTO battlesolo (id, player1, player2, winer, battletime, playdate, mode) VALUES (@id, @player1, @player2, @winer, @battletime, @playdate, @mode)";
+                using var command = new SqliteCommand(sql, connection);
+
+                string today = DateTime.Now.ToString("yyyy-MM-dd");
+
+                command.Parameters.Clear();
+                command.Parameters.AddWithValue("@id", id + 1);
+                command.Parameters.AddWithValue("@player1", Player1_Name.Text);
+                command.Parameters.AddWithValue("@player2", Player2_Name.Text);
+
+                if (point)
+                {
+                    command.Parameters.AddWithValue("@mode","ポイント");
+                }
+                else
+                {
+                    command.Parameters.AddWithValue("@mode", "通常プレイ");
+                }
+
+                command.Parameters.AddWithValue("@set", Properties.Settings.Default.set);
+                command.Parameters.AddWithValue("@playdate", today);
+
+                command.ExecuteNonQuery();
+
+                if (point)
+                {
+                    MessageBox.Show($"指定したポイントに達しました。\n保存日時：{today}\n\nOKを押すとタイトル画面に戻ります。", "試合終了", MessageBoxButtons.OK, MessageBoxIcon.None);
+                }
+                else
+                {
+                    MessageBox.Show($"試合終了。お疲れさまでした。\n保存日時：{today}\n\nOKを押すとタイトル画面に戻ります。", "結果発表", MessageBoxButtons.OK, MessageBoxIcon.None);
+                }
+            }
+
+            SqliteConnection.ClearAllPools();//SQLがファイルを手放してくれる
+            GD.HashSave(dbPath);
+
+            Properties.Settings.Default.ID++;
+            Properties.Settings.Default.Save();
+            End_Game = true;
+            this.Close();
+            return;
+        }
+
+        #region 「あたり」「はずれ」「ドロー」を表示する処理
+        private async Task Result_display(char Check)
+        {
+            Result_Table.Visible = true;
+            Result_Table.BringToFront();
+
+
+            switch (Check)
+            {
+                case 'w':
+                    Result_img.Image = Properties.Resources.WIN;
+                    win = true;
+                    player1_pt = player1_pt + 1;
+                    break;
+                case 'l':
+                    Result_img.Image = Properties.Resources.LOSE;
+                    lose = true;
+                    break;
+                case 'd':
+                    Result_img.Image = Properties.Resources.DRAW;
+                    drow = true;
+                    break;
+            }
+            Result_img.Visible = true;
+            Result_img.Size = new Size(120, 0);
+            int Width = 0;
+
+            while (Result_img.Size.Height < 55)
+            {
+                Width += 5;
+                await Task.Delay(30);
+                Result_img.Size = new Size(120, Width);
+            }
+
+            await Task.Delay(2000);
+
+            while (Result_img.Size.Height > 0)
+            {
+                Width -= 5;
+                await Task.Delay(30);
+                Result_img.Size = new Size(120, Width);
+            }
+        }
+#endregion
         private void Display_num(bool pos)
 		{
 			Num dis = new Num();
